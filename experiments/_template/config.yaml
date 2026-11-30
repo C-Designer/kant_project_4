@@ -4,8 +4,8 @@ changed_from: <비교 기준이 되는 실험 ID 또는 없음>
 changed: <바꾼 것 한 가지>
 
 base_model:
-  id: <Hub 모델 ID>          # 수업 공통 Qwen3-14B
-  revision: <커밋 또는 버전>
+  id: unsloth/Qwen3-14B-unsloth-bnb-4bit
+  revision: 46105e245750aad3be7fd1d81c21cb03a0e438ed
 
 data:
   split: data/splits/train.jsonl
@@ -21,11 +21,11 @@ training:
   gradient_accumulation_steps: <값>
   max_seq_length: <값>
   lora:
-    r: <값>
+    r: 16
     alpha: <값>
     dropout: <값>
     target_modules: <값>
-  quantization: <4bit 등>
+  quantization: 4bit
 
 result:
   finished: false
