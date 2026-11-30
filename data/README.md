@@ -7,6 +7,10 @@
 | `data/splits/` | 포함 (공용) | 학습·개발·최종 평가 분할 목록. 팀 전체가 같은 파일을 쓴다. |
 | `data/preference_pairs/` | 포함 (공용) | 학습 문항으로 만든 선호쌍 (팀당 3쌍 이상). |
 
+KoRAG 행정 원본과 정제 결과는 [정제 기준·실행 방법·검증 결과](korag-admin.md)에서 재현할 수 있습니다. 검색에는 `data/processed/korag_admin/pages.jsonl`을 사용하고 QA 후보는 별도 파일에서 읽습니다.
+
+같은 원본을 기본 추출(A), 레이아웃(B), 표 구조(C), 선택적 OCR(D), 유형별 혼합(E)으로 처리한 자료는 `data/processed/korag_admin_variants/`에 있습니다. [방식별 결과와 공통 문항 비교](korag-admin-variants.md)
+
 ## 분할 목록 형식
 
 `data/splits/train.jsonl`, `dev.jsonl`, `final.jsonl` — 한 줄에 문항 하나.
