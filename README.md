@@ -28,7 +28,11 @@
 
 ## 2. 데이터와 분할
 
-작성 예정: 문서 단위 분할 기준, 학습·개발·최종 문항 수, 문서 중복 확인 결과 (`scripts/check_splits.py` 출력).
+KoRAG 행정 데이터 정제 결과는 검색용 PDF 106개(2,964쪽), 학습 후보 543문항, 평가 후보 50문항입니다. 개발·최종 분할은 아직 확정 전입니다. [정제 기준, 재실행 방법과 검증 결과](data/korag-admin.md)
+
+같은 PDF에서 기본 추출, 레이아웃, 표 구조, 선택적 OCR, 유형별 혼합의 다섯 정제본도 만들었습니다. [방식별 문항 수와 결과 파일](data/korag-admin-variants.md)
+
+재배포 조건을 확인한 82개 문서·335쪽의 A~E 정제본을 받을 수 있습니다. [데이터 릴리스 v1.0.0](https://github.com/C-Designer/kant_project_4/releases/tag/korag-admin-v1.0.0) · [문서별 이용조건과 공개 범위](data/README.md#공개-배포본-v100)
 
 ## 3. 학습 (SFT)
 
