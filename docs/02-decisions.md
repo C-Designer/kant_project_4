@@ -24,5 +24,5 @@
 | 분할 크기 (학습 / 개발 D / 최종 N) | 첫 SFT 전 | 최종은 20문항 이상 직접 검토가 가능해야 한다. 튜터 권장 학습량 확인. |
 | 공용 영역 담당자 | 주제 확정 직후 | 데이터·분할 / 서비스(FastAPI·검색·Langfuse) / 평가·비교표 / README·발표. |
 | 생성 설정과 프롬프트 확정 | 최종 평가 시작 전 | `config/generation.yaml`, `prompts/qa.yaml`의 `status`를 `frozen`으로. |
-| 기본 모델 Endpoint 호출 방식 | 튜터 안내 후 | 주소, 모델명, 인증. `.env`에 채운다. |
+| 기본 모델 Endpoint 주소와 팀 호출 토큰 | 튜터 안내 후 | 로컬 `.env`의 `HF_ENDPOINT_URL`, `HF_TOKEN`에 채운다. 기본 호출명은 `qwen3-14b-base`다. |
 | 비공개 Hub 저장소와 Langfuse 프로젝트 | 첫 SFT 전 | 팀 공용 하나씩. |
