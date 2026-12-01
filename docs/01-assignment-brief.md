@@ -34,9 +34,9 @@
 ## 실습 환경과 배포 조건
 
 - 팀원은 수업 조직 `aicampusLLM`에서 배정받은 비공개 팀 저장소의 파일 목록을 확인합니다. 로컬 FastAPI와 Colab의 토큰 설정은 [환경변수 예시](../.env.example)를 따릅니다.
-- 학습은 [실험 설정 양식](../experiments/_template/config.yaml)에 지정된 기본 모델과 리비전의 토크나이저·채팅 템플릿을 사용하고 LoRA `r=16`으로 시작합니다. 다른 기본 모델·리비전, 새 토큰, 다른 채팅 템플릿 또는 `r>16`을 쓰려면 학습 전에 튜터에게 배포 가능 여부를 확인합니다.
+- 학습은 [실험 설정 양식](../research/experiments/_template/config.yaml)에 지정된 기본 모델과 리비전의 토크나이저·채팅 템플릿을 사용하고 LoRA `r=16`으로 시작합니다. 다른 기본 모델·리비전, 새 토큰, 다른 채팅 템플릿 또는 `r>16`을 쓰려면 학습 전에 튜터에게 배포 가능 여부를 확인합니다.
 - 수업 Endpoint는 전체 2,048토큰 중 출력 256토큰을 예약합니다. 수업 모델 토크나이저로 채팅 템플릿까지 적용한 최종 입력이 1,792토큰 이내인지 확인합니다. [공용 생성 설정](../config/generation.yaml)
-- 복원 시 학습 직후의 비교 JSON을 사용합니다. 입력 토큰 ID·순서와 실제 답변을 [복원 기록 양식](../experiments/_template/README.md)에 대조해 남깁니다. 튜터의 서빙 파일 보완으로 제출 SHA와 배포 SHA가 다를 수 있으므로 배포 회신 후 두 값을 README에 기록합니다.
+- 복원 시 학습 직후의 비교 JSON을 사용합니다. 입력 토큰 ID·순서와 실제 답변을 [복원 기록 양식](../research/experiments/_template/README.md)에 대조해 남깁니다. 튜터의 서빙 파일 보완으로 제출 SHA와 배포 SHA가 다를 수 있으므로 배포 회신 후 두 값을 README에 기록합니다.
 
 기본 모델 첫 호출은 실습 2, 팀 모델 배포 요청은 실습 5에 있습니다. [실습 가이드](https://app.notion.com/424169811838801dad56f02e8b5fbbb7)
 
@@ -81,9 +81,9 @@
 
 | 산출물 | 내용 | 저장소 위치 |
 | --- | --- | --- |
-| 실행 코드 | 학습 노트북, 검색기와 프롬프트, 입력 길이·지문 순서 코드, FastAPI·Langfuse 연동, 설치·실행 방법 | `src/`, `experiments/`, `README.md` |
-| 학습 모델과 복원 기록 | 비공개 Hub 제출 커밋 링크(40자리 SHA), 기본 모델 ID·버전, 새 Colab 복원 설정과 실제 답변 한 건, 학습 로그, 선호쌍 | `README.md`, `notebooks/`, `data/preference_pairs/` |
-| 비교표와 평가 결과 | 개발 문항 지정 원문 비교표, 최종 문항 검색 지문 비교표 (전체 문항 수, 실제 입력, 모델별 답변, 호출 실패 건수, 원문 근거와 판정) | `eval/dev/`, `eval/final/` |
+| 실행 코드 | 학습 노트북, 검색기와 프롬프트, 입력 길이·지문 순서 코드, FastAPI·Langfuse 연동, 설치·실행 방법 | `src/`, `research/experiments/`, `README.md` |
+| 학습 모델과 복원 기록 | 비공개 Hub 제출 커밋 링크(40자리 SHA), 기본 모델 ID·버전, 새 Colab 복원 설정과 실제 답변 한 건, 학습 로그, 선호쌍 | `README.md`, `research/training/`, `data/preference_pairs/` |
+| 비교표와 평가 결과 | 개발 문항 지정 원문 비교표, 최종 문항 검색 지문 비교표 (전체 문항 수, 실제 입력, 모델별 답변, 호출 실패 건수, 원문 근거와 판정) | `research/evaluation/dev/`, `research/evaluation/final/` |
 | 발표자료 | PPT(X)와 열람용 PDF. 시연, 모델 버전, 비교 결과, 구성원별 기여 | `presentation/` |
 
 **12월 11일(금) 오전 2시(KST)까지** LMS에 GitHub URL, PPT(X), PDF를 올립니다. 발표회는 같은 날 11:00~16:00입니다. 팀별 발표 20분 안에 녹화 영상으로 질문 한 건의 실제 답변·출처·같은 요청의 Langfuse 기록을 보여줍니다. 이어서 질의응답 10분이 진행됩니다. [발표회 안내](https://app.notion.com/4252dc3ef514807fa940c3418852e007)

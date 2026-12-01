@@ -6,9 +6,10 @@
 /config/                   @C-Designer @ysl727727 @ho-yu @jeongrolee-tech
 /prompts/                  @C-Designer @ysl727727 @ho-yu @jeongrolee-tech
 /src/                      @C-Designer @ysl727727 @ho-yu @jeongrolee-tech
-/eval/                     @C-Designer @ysl727727 @ho-yu @jeongrolee-tech
+/research/training/         @C-Designer @ysl727727 @ho-yu @jeongrolee-tech
+/research/evaluation/                     @C-Designer @ysl727727 @ho-yu @jeongrolee-tech
 
-/experiments/changdong/    @C-Designer
-/experiments/yongseok/     @ysl727727
-/experiments/wonho/        @ho-yu
-/experiments/jeongro/      @jeongrolee-tech
+/research/experiments/changdong/    @C-Designer
+/research/experiments/yongseok/     @ysl727727
+/research/experiments/wonho/        @ho-yu
+/research/experiments/jeongro/      @jeongrolee-tech

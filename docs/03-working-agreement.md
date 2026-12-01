@@ -5,35 +5,30 @@
 ## 저장소 구조
 
 ```
-kant_project_4/
-├── README.md               제출용 README (평가자가 보는 입구)
-├── docs/                   과제 분석, 의사결정, 작업 규칙
-├── data/
-│   ├── raw/finance-legal-mrc/       원본 Parquet (로컬)
-│   ├── processed/finance-legal-mrc/ 검색 지문·문항 매핑 (로컬)
-│   ├── splits/             [공용] 학습·개발·최종 분할 목록
-│   └── preference_pairs/   [공용] 선호쌍 (3쌍 이상)
-├── config/generation.yaml  [공용] 두 모델에 똑같이 쓰는 생성 설정과 입력 길이 예산
-├── prompts/qa.yaml         [공용] 두 모델에 똑같이 쓰는 프롬프트 템플릿
-├── src/dead_community/              [공용] 검색, 프롬프트 조립, 모델 호출, 평가, FastAPI
-├── scripts/                [공용] 분할 중복 검사 등
-├── eval/
-│   ├── dev/                [공용] 개발 문항 지정 원문 비교표
-│   └── final/              [공용] 최종 문항 검색 지문 비교표
-├── experiments/
-│   ├── _template/          실험 기록 양식
-│   └── <이름>/             [개인] 각자의 SFT 실험
-├── notebooks/              [공용] 새 Colab 복원 노트북 등
-└── presentation/           발표자료 (PPTX, PDF)
+src/dead_community/
+  board/                   게시글·댓글·대댓글과 비밀번호 삭제
+  personas/                페르소나 선택과 prompts/ 지시문 조회
+  rag/                     검색·리랭킹·근거 구성
+  replies/                 부모 발언에 대한 AI 답글 생성
+research/
+  training/                공통 학습 코드와 Colab 복원 노트북
+  evaluation/{dev,final}/  개발·최종 평가 결과
+  experiments/             개인 실험 기록과 공통 기록 양식
+data/
+  datasets/finance-legal-mrc/   Git으로 공유하는 검색 지문과 문항
+  splits/, preference_pairs/   공통 분할 목록과 선호쌍
+config/, prompts/          연구와 서비스가 공유하는 설정·지시문
+scripts/, tests/           분할 검사 도구 및 테스트
+docs/, presentation/       설계 문서와 발표 자료
 ```
 
 ## 공용과 개인
 
 | 영역 | 경로 | 바꾸는 방법 |
 | --- | --- | --- |
-| 공용 | `data/splits/`, `data/preference_pairs/`, `config/`, `prompts/`, `src/`, `scripts/`, `eval/`, `notebooks/`, `README.md`, `docs/` | 브랜치를 만들어 PR, 1명 승인 뒤 병합 |
-| 개인 | `experiments/<본인>/` | main에 바로 푸시 |
-| 누구나 | `experiments/README.md`의 실험 현황표 | main에 바로 푸시 |
+| 공용 | `data/splits/`, `data/preference_pairs/`, `config/`, `prompts/`, `src/`, `scripts/`, `research/evaluation/`, `research/training/`, `README.md`, `docs/` | 브랜치를 만들어 PR, 1명 승인 뒤 병합 |
+| 개인 | `research/experiments/<본인>/` | main에 바로 푸시 |
+| 누구나 | `research/experiments/README.md`의 실험 현황표 | main에 바로 푸시 |
 
 GitHub에서 강제하지는 않고 약속으로 지킵니다. `.github/CODEOWNERS`가 PR 검토자를 자동으로 지정합니다.
 
@@ -50,15 +45,15 @@ GitHub에서 강제하지는 않고 약속으로 지킵니다. `.github/CODEOWNE
 ## 병렬 작업 흐름
 
 1. **함께 (11/27~11/30)**: 주제와 질문 범위 결정 → 데이터 정제 → 문서 단위 분할 → `check_splits.py` 통과 → 판정 기준 2개 이상 → 분할 동결.
-2. **함께**: 기본 모델로 개발 문항 전체 답변 기록 (`eval/dev/`). 모든 실험의 비교 기준이 된다.
-3. **각자 (12/1~12/4)**: `experiments/<이름>/`에서 서로 다른 설정으로 SFT. 시작 전에 실험 현황표에 한 줄을 올린다. 끝나면 개발 문항 전체 답변을 남긴다.
+2. **함께**: 기본 모델로 개발 문항 전체 답변 기록 (`research/evaluation/dev/`). 모든 실험의 비교 기준이 된다.
+3. **각자 (12/1~12/4)**: `research/experiments/<이름>/`에서 서로 다른 설정으로 SFT. 시작 전에 실험 현황표에 한 줄을 올린다. 끝나면 개발 문항 전체 답변을 남긴다.
 4. **병행**: 서비스(FastAPI + BM25 + Langfuse)를 기본 모델로 먼저 연결한다 (STEP 2). 담당자는 [02-decisions.md](02-decisions.md)에 적는다.
 5. **함께 (12/7)**: 개발 문항 비교로 시연 버전 선택 → 선호쌍 3쌍 정리 → Hub 제출과 새 Colab 복원 → 튜터에게 배포 요청.
 6. **함께 (12/8~12/10)**: 프롬프트·생성 설정 동결 → 최종 문항 전체 실행 → 20문항 이상 나눠서 직접 대조 → README와 발표자료.
 
 ## 실험 규칙
 
-[experiments/README.md](../experiments/README.md)를 따릅니다. 핵심은 세 가지입니다.
+[research/experiments/README.md](../research/experiments/README.md)를 따릅니다. 핵심은 세 가지입니다.
 
 - 실험 ID는 `<이름>/<YYMMDD>-<짧은-설명>`이고 Hub 브랜치, Langfuse 태그, 비교표에 같은 값을 씁니다.
 - 공용 분할·프롬프트·생성 설정을 실험 폴더에 복사해 고치지 않습니다.
@@ -66,7 +61,7 @@ GitHub에서 강제하지는 않고 약속으로 지킵니다. `.github/CODEOWNE
 
 ## 비교표 형식
 
-`eval/dev/`, `eval/final/`에 문항당 한 줄로 남깁니다 (JSONL 또는 CSV).
+`research/evaluation/dev/`, `research/evaluation/final/`에 문항당 한 줄로 남깁니다 (JSONL 또는 CSV).
 
 | 묶음 | 열 |
 | --- | --- |
