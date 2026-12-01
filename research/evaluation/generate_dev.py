@@ -1,4 +1,5 @@
 """Generate the development baseline using the course vLLM Endpoint."""
+from concurrent.futures import ThreadPoolExecutor
 import argparse
 import json
 import os
@@ -13,10 +14,34 @@ from research.evaluation.run_dev import OUT
 from scripts.freeze_splits import read_rows
 
 
+def generate(client, url, model, config, r):
+    payload = {
+        "model": model, "messages": r["messages"],
+        "chat_template_kwargs": {"enable_thinking": False},
+        "temperature": config["temperature"], "top_p": config["top_p"],
+        "seed": config["seed"], "max_tokens": config["max_new_tokens"],
+        "top_k": -1, "repetition_penalty": 1, "frequency_penalty": 0, "presence_penalty": 0,
+    }
+    retry_until = time.monotonic() + 300
+    while True:
+        response = client.post(url, json=payload)
+        if response.status_code not in (429, 502, 503, 504) or time.monotonic() >= retry_until:
+            break
+        retry = response.headers.get("retry-after", "")
+        time.sleep(min(max(1, int(retry)) if retry.isdigit() else 45, max(0, retry_until - time.monotonic())))
+    if response.status_code != 200:
+        raise RuntimeError(f"{r['id']}: HTTP {response.status_code}. Completed rows can be resumed.")
+    answer = response.json()["choices"][0]["message"]["content"]
+    if not isinstance(answer, str) or not answer.strip():
+        raise RuntimeError(f"{r['id']}: empty answer")
+    return {"id": r["id"], "model": model, "answer": answer}
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--inputs", choices=["gold", "retrieved"], default="gold")
     parser.add_argument("--model", default="qwen3-14b-base")
+    parser.add_argument("--workers", type=int, choices=range(1, 5), default=1)
     args = parser.parse_args()
     load_dotenv()
     root, token = os.getenv("HF_ENDPOINT_URL"), os.getenv("HF_TOKEN")
@@ -31,32 +56,16 @@ def main():
     url = root.rstrip("/") + "/v1/chat/completions"
     with httpx.Client(headers={"Authorization": "Bearer " + token}, timeout=120) as client:
         with out.open("a", encoding="utf-8") as answers:
-            for r in rows:
-                if r["id"] in done:
-                    continue
-                payload = {
-                    "model": args.model, "messages": r["messages"],
-                    "chat_template_kwargs": {"enable_thinking": False},
-                    "temperature": config["temperature"], "top_p": config["top_p"],
-                    "seed": config["seed"], "max_tokens": config["max_new_tokens"],
-                    "top_k": -1, "repetition_penalty": 1, "frequency_penalty": 0, "presence_penalty": 0,
-                }
-                retry_until = time.monotonic() + 300
-                while True:
-                    response = client.post(url, json=payload)
-                    if response.status_code not in (429, 502, 503, 504) or time.monotonic() >= retry_until:
-                        break
-                    retry = response.headers.get("retry-after", "")
-                    time.sleep(min(max(1, int(retry)) if retry.isdigit() else 45, max(0, retry_until - time.monotonic())))
-                if response.status_code != 200:
-                    raise RuntimeError(f"{r['id']}: HTTP {response.status_code}. Completed rows can be resumed.")
-                answer = response.json()["choices"][0]["message"]["content"]
-                if not isinstance(answer, str) or not answer.strip():
-                    raise RuntimeError(f"{r['id']}: empty answer")
-                answers.write(json.dumps({"id": r["id"], "model": args.model, "answer": answer},
-                                         ensure_ascii=False) + "\n")
-                answers.flush()
-                done.add(r["id"])
+            pending = [r for r in rows if r["id"] not in done]
+            with ThreadPoolExecutor(max_workers=args.workers) as pool:
+                for start in range(0, len(pending), args.workers):
+                    batch = pending[start:start + args.workers]
+                    futures = [pool.submit(generate, client, url, args.model, config, r) for r in batch]
+                    for future in futures:
+                        result = future.result()
+                        answers.write(json.dumps(result, ensure_ascii=False) + "\n")
+                        answers.flush()
+                        done.add(result["id"])
     print(f"Completed {len(done)}/{len(rows)} development answers")
 
 

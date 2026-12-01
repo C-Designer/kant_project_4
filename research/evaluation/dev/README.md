@@ -30,3 +30,9 @@ uv run --group data-prep python -m research.evaluation.generate_dev --inputs gol
 로컬 FastAPI의 /answer와 달리 수업 vLLM Endpoint에는 /v1/chat/completions로 요청한다. 최종 평가 질문과 답은 반복 측정에 사용하지 않는다. [수업 FastAPI 실습](https://www.notion.so/4241698118388042919ae656f1c7d25a)
 
 12월 1일 최초 생성 호출에서 공식 Endpoint가 HTTP 503을 반환했다. 수업 안내에 따르면 유휴 GPU의 재가동 중 같은 오류가 발생할 수 있다. 실행기는 요청당 최대 5분 동안 일시 오류를 재시도한다. 응답을 받지 못한 문항에는 모델 점수를 부여하지 않는다. [KANT 수업 운영 안내](https://2026kant.slack.com/archives/C0BBNNCS4BG/p1796008120103549)
+
+## 기본 모델 응답
+
+엔드포인트가 재가동된 뒤 지정 원문 조건으로 개발 315문항의 응답을 모두 저장했다. [문항별 질문·참조 답·모델 응답](base-gold.jsonl)에서 같은 ID로 학습 모델의 답을 대조할 수 있다. 동결된 개발 목록과 응답 ID 및 순서가 일치했고 중복 ID와 빈 응답은 0건이었다. 참조 답 문자열은 315건 모두 실제 입력에 포함됐다. 모델 답변의 정확성과 입력 근거 충족 여부는 별도 검수 대상이다.
+
+호출의 기본 동시성은 1이며 이번 재개 실행에는 `--workers 4`를 사용했다.
