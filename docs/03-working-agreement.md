@@ -9,6 +9,8 @@ kant_project_4/
 ├── README.md               제출용 README (평가자가 보는 입구)
 ├── docs/                   과제 분석, 의사결정, 작업 규칙
 ├── data/
+│   ├── raw/finance-legal-mrc/       원본 Parquet (로컬)
+│   ├── processed/finance-legal-mrc/ 검색 지문·문항 매핑 (로컬)
 │   ├── splits/             [공용] 학습·개발·최종 분할 목록
 │   └── preference_pairs/   [공용] 선호쌍 (3쌍 이상)
 ├── config/generation.yaml  [공용] 두 모델에 똑같이 쓰는 생성 설정과 입력 길이 예산

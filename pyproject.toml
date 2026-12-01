@@ -18,11 +18,7 @@ dependencies = [
 ]
 
 [dependency-groups]
-data-prep = [
-    "pyarrow>=18",
-    "pymupdf>=1.26.7,<1.28",
-    "tokenizers>=0.21,<0.24",
-]
+data-prep = ["pyarrow>=18"]
 dev = [
     "httpx>=0.28.1",
     "pytest>=8",
