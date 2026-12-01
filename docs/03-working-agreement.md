@@ -15,7 +15,7 @@ kant_project_4/
 │   └── preference_pairs/   [공용] 선호쌍 (3쌍 이상)
 ├── config/generation.yaml  [공용] 두 모델에 똑같이 쓰는 생성 설정과 입력 길이 예산
 ├── prompts/qa.yaml         [공용] 두 모델에 똑같이 쓰는 프롬프트 템플릿
-├── src/kant4/              [공용] 검색, 프롬프트 조립, 모델 호출, 평가, FastAPI
+├── src/dead_community/              [공용] 검색, 프롬프트 조립, 모델 호출, 평가, FastAPI
 ├── scripts/                [공용] 분할 중복 검사 등
 ├── eval/
 │   ├── dev/                [공용] 개발 문항 지정 원문 비교표

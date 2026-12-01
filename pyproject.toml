@@ -1,7 +1,7 @@
 [project]
-name = "kant-project-4"
+name = "dead-community"
 version = "0.1.0"
-description = "KANT 4차 프로젝트: Qwen3-14B SFT 학습 전후 비교와 RAG 질의응답 서비스"
+description = "데드 커뮤니티 · 국회·입법·선거·정당 익명 게시판과 근거 기반 AI 답글"
 # 3차 프로젝트와 같은 Python 3.12로 고정한다. 학습은 Colab에서 돌리므로 여기에는 서비스·평가용 패키지만 둔다.
 requires-python = "==3.12.*"
 dependencies = [
