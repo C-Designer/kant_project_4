@@ -1,0 +1,9 @@
+{
+  "dev": 315,
+  "contexts": 2933,
+  "chunks": 6204,
+  "hit_at_5_count": 282,
+  "input_hit_count": 282,
+  "mean_input_tokens": 1332.9,
+  "max_input_tokens": 1696
+}

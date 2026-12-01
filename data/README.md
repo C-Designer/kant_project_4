@@ -17,7 +17,7 @@
 - 확인한 리비전은 `862644c8087f7a1971801df84cebb1144a422ac7`이다. validation과 test Parquet의 파일 해시가 같아 평가 풀은 9,124행으로 한 번만 센다. [분할 파일 메타데이터](https://huggingface.co/api/datasets/shchoice/finance-legal-mrc/tree/862644c8087f7a1971801df84cebb1144a422ac7/span_extraction_how)
 - train에서 문서 단위로 학습·개발을 나누고 test에서 최종 문항을 학습 전에 확정한다. 제목의 공백·줄바꿈을 정리하고 본문까지 대조해 학습·개발과 겹치는 최종 후보를 제외한다. 한 지문에서 나온 여러 질문은 함께 배정한다.
 - 짧은 발췌 답에 주체·선행 절차·조건이 빠졌는지 본문과 대조한다. 원문 판정 기준을 2개 이상 정하고 최종 평가에서 서로 다른 20문항 이상에 대해 기본 모델과 학습 모델의 답을 직접 대조한다.
-- 검색에는 지문과 문서 출처를 넣고, 질문과 정답은 평가용으로 관리한다. 프로젝트의 검색 Hit는 원본 행에서 연결한 근거 지문을 기준으로 재정의할 수 있다. 구체적인 분할과 근거 ID는 팀 검토 대상이다.
+- 검색에는 지문과 문서 출처를 넣고, 질문과 정답은 평가용으로 관리한다. 검색 Hit는 원본 행에서 연결한 context_id로 측정한다.
 
 ## 로컬 원본 배치
 
@@ -27,7 +27,7 @@
 uvx --from huggingface-hub hf download shchoice/finance-legal-mrc --repo-type dataset --revision 862644c8087f7a1971801df84cebb1144a422ac7 --local-dir data/raw/finance-legal-mrc span_extraction_how/train-00000-of-00001.parquet span_extraction_how/test-00000-of-00001.parquet
 ```
 
-정제 산출물은 `data/processed/finance-legal-mrc/`에 둔다. 지문별 검색 레코드에는 문서 제목·지문 ID·본문을, 문항별 평가 레코드에는 원본 split·행 번호·질문·기대 답·근거 지문 ID를 기록한다. 실험에 사용할 분할 목록은 팀이 확정하면 아래 공용 경로에 저장한다.
+정제 산출물은 `data/processed/finance-legal-mrc/`에 둔다. 지문별 검색 레코드에는 문서 제목·지문 ID·본문을, 문항별 평가 레코드에는 원본 split·행 번호·질문·기대 답·근거 지문 ID를 기록한다. 동결한 분할은 학습 5,517문항, 개발 315문항, 최종 498문항이다. [공용 분할 목록](splits/)
 
 ## 분할 목록 형식
 
