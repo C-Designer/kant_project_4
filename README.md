@@ -29,6 +29,8 @@
 
 ## 2. 데이터와 분할
 
+클론하면 검색 지문 2,933개와 학습·개발 후보 5,832문항, 평가 후보 498문항을 바로 사용할 수 있습니다. [연구 데이터와 사용법](data/datasets/finance-legal-mrc/README.md)
+
 현재 데이터셋은 금융·법률 절차 질의응답용 `shchoice/finance-legal-mrc`의 `span_extraction_how`입니다. [데이터 구성과 분할 기준](data/README.md)
 
 ## 3. 학습 (SFT)

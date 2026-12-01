@@ -9,6 +9,8 @@
 
 ## 금융·법률 절차 데이터
 
+클론하면 검색 지문 2,933개와 학습·개발 후보 5,832문항, 평가 후보 498문항을 바로 사용할 수 있습니다. [Git에 포함된 주제별 연구 데이터](datasets/finance-legal-mrc/README.md)
+
 과제에서 사용하는 데이터는 한국어 `shchoice/finance-legal-mrc`의 절차·방법형 `span_extraction_how`다. 원본은 train 61,746문항과 test 9,124문항이며 데이터 카드의 라이선스 표기는 CC BY-SA 4.0이다. [데이터 카드](https://huggingface.co/datasets/shchoice/finance-legal-mrc) · [과제 원문](https://app.notion.com/p/teamsparta/4-Fine-tuning-4252dc3ef51480dca55ce271fbc903d8) · [데이터 준비 가이드](https://app.notion.com/42316981183880f79e70c50c319c3e90)
 
 - `question`은 질문, `context`는 근거 지문, `answer_text`는 짧은 발췌 정답, `doc_title`은 문서 제목이다. 가이드 예시는 train의 0 기반 행 번호 33070이다.
