@@ -27,16 +27,9 @@
 
 우리 팀은 **필수만** 진행합니다 ([02-decisions.md](02-decisions.md)).
 
-## 주제 후보 (하나 선택)
+## 선정 주제 · 금융과 법률 절차
 
-| 난이도 | 주제 | 데이터 | 준비할 때 드는 일 |
-| --- | --- | --- | --- |
-| 기초 | 금융과 법률 절차 | [finance-legal-mrc](https://huggingface.co/datasets/shchoice/finance-legal-mrc) | 같은 행에 `question`, `context`, `answer_text`가 있어 바로 쓸 수 있음. |
-| 중급 | KoRAG 법률 | [KoRAG](https://huggingface.co/datasets/LDCC/korag) | `source` PDF의 `pages`에서 조항 본문을 직접 뽑아 질문에 연결해야 함. |
-| 심화 | FinDart 공시 | [FinDartBench](https://huggingface.co/datasets/davidkim205/FinDartBench) | 공시 표의 수치·단위·보고 기간 대조. 다른 문서 ID에 같은 지문이 실릴 수 있음. |
-| 심화 | KoRAG 행정 | [KoRAG](https://huggingface.co/datasets/LDCC/korag) | PDF 본문 연결에 더해 표 추출, 중복 PDF 확인. |
-
-원본을 분할하기 전에 [주제별 분할 확인](../data/README.md)과 [데이터 준비 가이드](https://app.notion.com/42316981183880f79e70c50c319c3e90)를 봅니다.
+절차와 방법을 묻는 `span_extraction_how`를 사용한다. 같은 행의 지문에서 주체·선행 절차·조건을 대조하고 같은 문서의 문항은 같은 분할에 배정한다. [데이터 준비와 분할](../data/README.md)
 
 ## 실습 환경과 배포 조건
 
