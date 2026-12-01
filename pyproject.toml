@@ -18,7 +18,7 @@ dependencies = [
 ]
 
 [dependency-groups]
-data-prep = ["pyarrow>=18"]
+data-prep = ["pyarrow>=18", "tokenizers>=0.21,<0.24", "jinja2>=3.1,<4", "numpy>=1.26,<3"]
 dev = [
     "httpx>=0.28.1",
     "pytest>=8",

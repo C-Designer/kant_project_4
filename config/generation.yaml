@@ -11,5 +11,5 @@ seed: 42
 context:
   max_input_tokens: 1792   # 채팅 템플릿, 지시문, 질문, 제목과 지문을 모두 포함
   reserved_output_tokens: 256
-  top_k: 3                 # 검색해서 넣는 지문 수
+  top_k: 5                 # 검색해서 넣는 지문 수
   order: retrieval_rank    # 지문 순서 (검색 순위 그대로)

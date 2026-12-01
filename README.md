@@ -29,7 +29,7 @@
 
 ## 2. 데이터와 분할
 
-클론하면 검색 지문 2,933개와 학습·개발 후보 5,832문항, 평가 후보 498문항을 바로 사용할 수 있습니다. [연구 데이터와 사용법](data/datasets/finance-legal-mrc/README.md)
+검색 지문 2,933개를 사용합니다. 문서 단위 분할은 학습 5,517문항, 개발 315문항, 최종 498문항입니다. [BM25 기준선과 실행 방법](research/evaluation/dev/README.md) [연구 데이터와 사용법](data/datasets/finance-legal-mrc/README.md)
 
 현재 데이터셋은 금융·법률 절차 질의응답용 `shchoice/finance-legal-mrc`의 `span_extraction_how`입니다. [데이터 구성과 분할 기준](data/README.md)
 
