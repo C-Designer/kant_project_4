@@ -1,0 +1,21 @@
+experiment_id: jeongro/261130-preprocessing-comparison
+author: jeongro
+changed_from: 팀 기본 정제 (scripts/prepare_korag_admin, A)
+changed: 지정 원문의 정제 방식 (표 복원, 두 단 정렬, 띄어쓰기 복원)과 검색 색인의 문서 제목
+
+base_model:
+  id: qwen3-14b-base          # 튜터 Endpoint 호출명. 학습하지 않는다
+
+data:
+  question_set: data/splits/dev.jsonl   # 팀 공용 개발 문항. 최종 문항은 쓰지 않는다
+  prompt: prompts/qa.yaml               # 공용 그대로
+  generation: config/generation.yaml    # 공용 그대로 (온도 0, 최대 256토큰, 입력 한도 1,792)
+
+trials:
+  tables: 팀 C의 검증된 표 본문
+  two_columns: 팀 B 본문 (두 단이 감지된 쪽만)
+  spacing: kiwi 띄어쓰기 (20자 넘는 한글 덩어리가 3개 이상인 쪽만, 공백 아닌 글자가 바뀌면 버림)
+  title_search: BM25 색인의 쪽마다 문서 제목 낱말 (kiwi 품사 NN·SL·SN·SH·VV·VA·XR)
+
+result:
+  finished: false
