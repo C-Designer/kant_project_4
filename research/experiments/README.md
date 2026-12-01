@@ -12,7 +12,7 @@
 ## 실험 하나 = 폴더 하나
 
 ```
-experiments/<이름>/<YYMMDD>-<짧은-설명>/     예: experiments/wonho/261201-r16-lr2e4/
+research/experiments/<이름>/<YYMMDD>-<짧은-설명>/     예: research/experiments/wonho/261201-r16-lr2e4/
 ├── README.md          _template/README.md 를 복사해 채운다
 ├── config.yaml        _template/config.yaml 을 복사해 채운다
 ├── train.ipynb        Colab 학습 노트북 (출력에 토큰이 남지 않게 한다)
