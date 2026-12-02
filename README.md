@@ -29,7 +29,7 @@
 
 ## 2. 데이터와 분할
 
-검색 지문 2,933개를 사용합니다. 문서 단위 분할은 학습 5,517문항, 개발 315문항, 최종 498문항입니다. [BM25 기준선과 실행 방법](research/evaluation/dev/README.md) [연구 데이터와 사용법](data/datasets/finance-legal-mrc/README.md)
+검색 지문 2,933개를 사용합니다. 문서 단위 분할은 학습 5,517문항, 개발 315문항, 최종 평가 후보 498문항입니다. 실제 최종 평가는 후보 중 100문항으로 진행합니다. 문항마다 한 번 검색한 동일 지문으로 기본 모델과 SFT 모델이 각각 100개씩 총 200개 답변을 생성하며, 최소 20문항에서 두 답변을 원문과 직접 대조합니다. [100문항 선정 규칙과 분포](research/evaluation/final/README.md) [BM25 기준선과 실행 방법](research/evaluation/dev/README.md) [연구 데이터와 사용법](data/datasets/finance-legal-mrc/README.md)
 
 현재 데이터셋은 금융·법률 절차 질의응답용 `shchoice/finance-legal-mrc`의 `span_extraction_how`입니다. [데이터 구성과 분할 기준](data/README.md)
 

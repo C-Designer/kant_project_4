@@ -10,7 +10,7 @@ import httpx
 import yaml
 from dotenv import load_dotenv
 
-from research.evaluation.run_dev import OUT
+from research.evaluation.run_dev import FINAL_OUT, OUT
 from scripts.freeze_splits import read_rows
 
 
@@ -39,19 +39,24 @@ def generate(client, url, model, config, r):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--inputs", choices=["gold", "retrieved"], default="gold")
+    parser.add_argument("--split", choices=["dev", "final"], default="dev")
+    parser.add_argument("--inputs", choices=["gold", "retrieved"], default=None)
     parser.add_argument("--model", default="qwen3-14b-base")
     parser.add_argument("--workers", type=int, choices=range(1, 5), default=1)
     args = parser.parse_args()
+    if args.split == "final" and args.inputs == "gold":
+        parser.error("Final evaluation requires retrieved inputs")
+    inputs = args.inputs or ("retrieved" if args.split == "final" else "gold")
+    directory = FINAL_OUT if args.split == "final" else OUT
     load_dotenv()
     root, token = os.getenv("HF_ENDPOINT_URL"), os.getenv("HF_TOKEN")
     if not root or not token:
         parser.exit(2, "HF_ENDPOINT_URL and HF_TOKEN are required in the local environment.\n")
     config = yaml.safe_load(Path("config/generation.yaml").read_text())
-    rows = read_rows(OUT / f"{args.inputs}.jsonl")
-    if [r["id"] for r in rows] != [r["question_id"] for r in read_rows(Path("data/splits/dev.jsonl"))]:
-        raise ValueError("Input manifest does not match the frozen dev split")
-    out = OUT / (args.inputs + "-" + args.model.replace("/", "_") + "-answers.jsonl")
+    rows = read_rows(directory / f"{inputs}.jsonl")
+    if [r["id"] for r in rows] != [r["question_id"] for r in read_rows(Path(f"data/splits/{args.split}.jsonl"))]:
+        raise ValueError(f"Input manifest does not match the frozen {args.split} split")
+    out = directory / (inputs + "-" + args.model.replace("/", "_") + "-answers.jsonl")
     done = {r["id"] for r in read_rows(out)} if out.exists() else set()
     url = root.rstrip("/") + "/v1/chat/completions"
     with httpx.Client(headers={"Authorization": "Bearer " + token}, timeout=120) as client:
@@ -66,7 +71,7 @@ def main():
                         answers.write(json.dumps(result, ensure_ascii=False) + "\n")
                         answers.flush()
                         done.add(result["id"])
-    print(f"Completed {len(done)}/{len(rows)} development answers")
+    print(f"Completed {len(done)}/{len(rows)} {args.split} answers")
 
 
 if __name__ == "__main__":

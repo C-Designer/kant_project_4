@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 
 from scripts.check_splits import check
+from scripts.select_final import select_final
 
 DATA = Path("data/datasets/finance-legal-mrc")
 
@@ -29,6 +30,9 @@ def main():
     errors, warnings = check(splits)
     if errors or warnings:
         raise ValueError(errors + warnings)
+    pool = splits["final"]
+    splits["final_candidates"] = pool
+    splits["final"] = select_final(pool, {r["id"]: r["topics"] for r in test})
     for name, rows in splits.items():
         path = Path("data/splits") / f"{name}.jsonl"
         content = "".join(json.dumps(r) + "\n" for r in rows)

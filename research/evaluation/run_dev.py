@@ -1,4 +1,5 @@
 """Development BM25 and gold-context inputs. Run from the repository root."""
+import argparse
 import hashlib
 import json
 import re
@@ -11,9 +12,11 @@ from jinja2.sandbox import ImmutableSandboxedEnvironment
 from rank_bm25 import BM25Okapi
 from tokenizers import Tokenizer
 
+from research.evaluation.questions import evaluation_questions
 from scripts.freeze_splits import DATA, read_rows
 
 OUT = Path("outputs/dev-baseline")
+FINAL_OUT = Path("outputs/final-evaluation")
 TERM = re.compile(r"[가-힣]+|[a-z]+|\d+", re.I)
 
 
@@ -94,33 +97,38 @@ def write_rows(path, rows):
 
 
 def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--split", choices=("dev", "final"), default="dev")
+    split = parser.parse_args().split
+    out = OUT if split == "dev" else FINAL_OUT
     inputs = Inputs()
     docs = read_rows(DATA / "corpus.jsonl")
     by_id = {d["context_id"]: d for d in docs}
-    candidates = {q["id"]: q for q in read_rows(DATA / "train_candidates.jsonl")}
-    dev = read_rows(Path("data/splits/dev.jsonl"))
     index_rows = [(d["context_id"], d["doc_title"], t)
                   for d in docs for t in chunks(d["context"], inputs.tokenizer) if t.strip()]
     index = BM25Okapi([terms(title + " " + text) for _, title, text in index_rows])
     gold_inputs, search_inputs, scores = [], [], []
-    for row in dev:
-        q = candidates[row["question_id"]]
+    for q in evaluation_questions(split):
         cid = q["context_id"]
         scores_by_chunk = index.get_scores(terms(q["question"]))
         positive = np.flatnonzero(scores_by_chunk > 0)
         top20 = positive[np.argsort(-scores_by_chunk[positive], kind="stable")[:20]]
         hits = [index_rows[i] for i in top20[:5]]
         messages, kept = inputs.pack(q["question"], hits)
+        search_inputs.append({"id": q["id"], "messages": messages})
+        if split == "final":
+            continue
         doc = by_id[cid]
         gold, _ = inputs.pack(q["question"], [(cid, doc["doc_title"], doc["context"])])
         gold_inputs.append({"id": q["id"], "messages": gold})
-        search_inputs.append({"id": q["id"], "messages": messages})
         ranked = [hit[0] for hit in hits]
         scores.append({"id": q["id"], "hit_at_5": cid in ranked, "input_hit": cid in kept,
                        "input_tokens": inputs.length(messages), "ranked_contexts": ranked, "packed_contexts": kept})
-    OUT.mkdir(parents=True, exist_ok=True)
-    write_rows(OUT / "gold.jsonl", gold_inputs)
-    write_rows(OUT / "retrieved.jsonl", search_inputs)
+    out.mkdir(parents=True, exist_ok=True)
+    write_rows(out / "retrieved.jsonl", search_inputs)
+    if split == "final":
+        return
+    write_rows(out / "gold.jsonl", gold_inputs)
     write_rows(OUT / "per_query.jsonl", scores)
     result = {"dev": len(scores), "contexts": len(docs), "chunks": len(index_rows),
               "hit_at_5_count": sum(r["hit_at_5"] for r in scores),
