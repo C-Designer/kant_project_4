@@ -45,7 +45,7 @@
 
 ## 5. 비교 결과
 
-개발 315문항 전체의 [지정 원문과 기본 모델 응답 대조용 기록](research/evaluation/dev/base-gold.jsonl)을 저장했다. 답변 정확성과 근거 충족 여부는 검수 전이다.
+개발 315문항에 지정 원문을 제공했을 때 정확성과 입력 근거를 모두 충족한 답변은 기본 모델 270건(팀 확정), 첫 SFT 278건(Codex 1차 판정)이었다. [모델별 성능과 문항별 판정](research/evaluation/dev/team02-sft.md) · [다음 실험 기록 양식](research/experiments/_template/README.md)
 
 작성 예정:
 - 개발 문항, 지정 원문 비교표 (`research/evaluation/dev/`): 개선·유지·악화 문항 수

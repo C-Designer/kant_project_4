@@ -1,0 +1,315 @@
+{"id": "train:2074", "base_accuracy": "X", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:2075", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:2612", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:2613", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:2614", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:2615", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:2616", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:2617", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:2618", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "X", "sft_grounding": "X", "sft_review": "시민단체가 비판한 폐쇄성을 시민단체의 제안으로 뒤집었다."}
+{"id": "train:2619", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:4598", "base_accuracy": "O", "base_grounding": "X", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:4599", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:5106", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:5107", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:8586", "base_accuracy": "O", "base_grounding": "X", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:8587", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:8590", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:8591", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:8592", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:8593", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:8806", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "X", "sft_grounding": "O", "sft_review": "센터의 업무는 설명했지만 센터 설치 의무화라는 개정 내용을 빠뜨렸다."}
+{"id": "train:8807", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "X", "sft_grounding": "O", "sft_review": "센터의 업무는 설명했지만 센터 설치 의무화라는 개정 내용을 빠뜨렸다."}
+{"id": "train:14850", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:14851", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:14856", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:14857", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:17756", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:17757", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:17760", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:17761", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:28492", "base_accuracy": "O", "base_grounding": "X", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:28493", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "X", "sft_review": "설문조사 방법은 맞지만 질문과 연결하면 예산정책처가 직접 조사했다고 읽힌다. 원문에 조사 주체는 명시되지 않았다."}
+{"id": "train:32994", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:32995", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:37820", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:37821", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:37822", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:37823", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:37824", "base_accuracy": "O", "base_grounding": "X", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:37825", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:37826", "base_accuracy": "X", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:37827", "base_accuracy": "X", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:37828", "base_accuracy": "X", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:37829", "base_accuracy": "X", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:37830", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:37831", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:37832", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:37833", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:37834", "base_accuracy": "X", "base_grounding": "X", "sft_accuracy": "X", "sft_grounding": "O", "sft_review": "공표 매체인 공식 블로그 대신 집계 대상을 답했다."}
+{"id": "train:37835", "base_accuracy": "X", "base_grounding": "X", "sft_accuracy": "X", "sft_grounding": "O", "sft_review": "공표 매체인 공식 블로그 대신 집계 대상을 답했다."}
+{"id": "train:37836", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "X", "sft_grounding": "O", "sft_review": "사례분석만 제시하고 기존 문헌 연구를 빠뜨렸다."}
+{"id": "train:37837", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:37868", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:37869", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:37870", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:37871", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "X", "sft_grounding": "O", "sft_review": "참여 방법 대신 선거에 미친 결과를 답했다."}
+{"id": "train:37872", "base_accuracy": "O", "base_grounding": "X", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:37873", "base_accuracy": "O", "base_grounding": "X", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:37876", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:37877", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:37891", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:37894", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:37895", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:37896", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:37897", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:37904", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:37905", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:37936", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:37937", "base_accuracy": "O", "base_grounding": "X", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:37942", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:37943", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:37946", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:37947", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:37956", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:37957", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:37960", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:37961", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:37964", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:37965", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:37966", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:37967", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:37968", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:37969", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:37970", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "X", "sft_grounding": "O", "sft_review": "선거운동의 일반적인 수단만 제시하고 캠페인 네트워크에 참여해 생활을 공유한 방법은 빠뜨렸다."}
+{"id": "train:37971", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "X", "sft_grounding": "O", "sft_review": "선거운동의 일반적인 수단만 제시하고 캠페인 네트워크에 참여해 생활을 공유한 방법은 빠뜨렸다."}
+{"id": "train:37972", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:37973", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:37976", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:37977", "base_accuracy": "O", "base_grounding": "X", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:37978", "base_accuracy": "O", "base_grounding": "X", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:37979", "base_accuracy": "O", "base_grounding": "X", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:37986", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:37987", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:37988", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:37989", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:37990", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:37991", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:37992", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:37993", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:37994", "base_accuracy": "O", "base_grounding": "X", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:37995", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:37998", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:37999", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:38000", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:38001", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:38002", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:38003", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:38006", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:38007", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:38684", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:38685", "base_accuracy": "X", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:47980", "base_accuracy": "O", "base_grounding": "X", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:47981", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:48045", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:48634", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:48635", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:48636", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:48637", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:48638", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "X", "sft_grounding": "O", "sft_review": "받아들였다는 말만 되풀이하고 지속적인 근대화 과정은 빠뜨렸다."}
+{"id": "train:48639", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:48640", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:48641", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:48642", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:48643", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "X", "sft_grounding": "O", "sft_review": "자유라는 단어만 제시해 의사를 통합하는 절차가 드러나지 않는다."}
+{"id": "train:48644", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:48645", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:48646", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:48647", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:48650", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "X", "sft_grounding": "O", "sft_review": "예상 부담을 참고한다는 설명만 있고 그 부담을 예측하는 설명·평가 방법이 없다."}
+{"id": "train:48651", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "X", "sft_grounding": "O", "sft_review": "예상 부담을 참고한다는 설명만 있고 그 부담을 예측하는 설명·평가 방법이 없다."}
+{"id": "train:48652", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:48653", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:48654", "base_accuracy": "O", "base_grounding": "X", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:48655", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:48656", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:48657", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:48658", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:48659", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:48660", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:48661", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:48662", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:48663", "base_accuracy": "X", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:48664", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:48665", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:48666", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:48667", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:48668", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:48669", "base_accuracy": "X", "base_grounding": "X", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:48670", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:48671", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:48672", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:48673", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:48674", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:48675", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:48676", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:48677", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:48678", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:48679", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "X", "sft_grounding": "X", "sft_review": "지문의 위원회에 해당하는 표현을 위원회사석으로 잘못 생성했다."}
+{"id": "train:48680", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "X", "sft_grounding": "O", "sft_review": "배부 기한만 답하고 소속 위원에게 배부하는 절차가 없다."}
+{"id": "train:48681", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:48682", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:48683", "base_accuracy": "O", "base_grounding": "X", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:48684", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:48685", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:48686", "base_accuracy": "X", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:48687", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:48688", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:48689", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:48690", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:48691", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:48692", "base_accuracy": "O", "base_grounding": "X", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:48693", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:48694", "base_accuracy": "O", "base_grounding": "X", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:48695", "base_accuracy": "O", "base_grounding": "X", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:48696", "base_accuracy": "X", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:48697", "base_accuracy": "O", "base_grounding": "X", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:48698", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:48699", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:48700", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:48701", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:48702", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:48703", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:48704", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:48705", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:48706", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:48707", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:48708", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "X", "sft_review": "정부의 내부 심의가 처리기간 단축의 원인이라는 설명은 원문에서 추측으로 제시됐다. 답변에 이 한정이 없다."}
+{"id": "train:48709", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "X", "sft_review": "정부의 내부 심의가 처리기간 단축의 원인이라는 설명은 원문에서 추측으로 제시됐다. 답변에 이 한정이 없다."}
+{"id": "train:48710", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:48711", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:48712", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:48713", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:48714", "base_accuracy": "X", "base_grounding": "X", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:48715", "base_accuracy": "X", "base_grounding": "X", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:48716", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:48717", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "X", "sft_grounding": "O", "sft_review": "제정 방법을 묻는 질문에 법률이라는 대상만 제시했다."}
+{"id": "train:48718", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:48719", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:48720", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:48721", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:48722", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:48723", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:48724", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:48725", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:48726", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:48727", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:48728", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:48729", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:48730", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:48731", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:48732", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:48733", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:48734", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:48735", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:48736", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:48737", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:48738", "base_accuracy": "X", "base_grounding": "O", "sft_accuracy": "X", "sft_grounding": "O", "sft_review": "편집 방식 대신 책자 이름만 답했다."}
+{"id": "train:48739", "base_accuracy": "X", "base_grounding": "O", "sft_accuracy": "X", "sft_grounding": "O", "sft_review": "편집 방식 대신 책자 이름만 답했다."}
+{"id": "train:48740", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:48741", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:48744", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:48745", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:48746", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:48747", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "X", "sft_grounding": "O", "sft_review": "가결률을 높이는 방법 대신 입법아이디어 발굴 문제의 해소라는 결과를 제시했다."}
+{"id": "train:48748", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "X", "sft_grounding": "O", "sft_review": "시민들이 아이디어를 만드는 숙의 과정보다 제안의 결과를 설명했다."}
+{"id": "train:48749", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:48750", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:48751", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:48752", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:48753", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:48754", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:48755", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:48756", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:48757", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:48758", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:48759", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:48760", "base_accuracy": "O", "base_grounding": "X", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:48761", "base_accuracy": "O", "base_grounding": "X", "sft_accuracy": "X", "sft_grounding": "O", "sft_review": "의제 발굴만 답해 정치적 우위의 조건인 입법·정책 의제 선도를 빠뜨렸다."}
+{"id": "train:48762", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:48763", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:48764", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:48765", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "X", "sft_grounding": "X", "sft_review": "원문이 제공하고 있다고 설명하는 공청회 영상을 제공하지 않는 서비스로 답했다."}
+{"id": "train:48766", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:48767", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:48768", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "X", "sft_grounding": "O", "sft_review": "책무 이행 방법 대신 입법아이디어 발굴의 어려움을 답했다."}
+{"id": "train:48769", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "X", "sft_grounding": "O", "sft_review": "책무 이행 방법 대신 입법아이디어 발굴의 어려움을 답했다."}
+{"id": "train:48770", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:48771", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:48772", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:48773", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:50018", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:50019", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:50176", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "X", "sft_grounding": "O", "sft_review": "과감한 개정이라는 표현만 있고 어떤 조항을 어떻게 개정할지 답하지 않았다."}
+{"id": "train:50177", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:50180", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:50181", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:50185", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:50196", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:50197", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:50198", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:50199", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:50208", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:50209", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:50210", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:50211", "base_accuracy": "O", "base_grounding": "X", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:54896", "base_accuracy": "X", "base_grounding": "O", "sft_accuracy": "X", "sft_grounding": "O", "sft_review": "상임위원회 심사 절차 대신 발의 정보 또는 통과 날짜만 답했다."}
+{"id": "train:54897", "base_accuracy": "X", "base_grounding": "O", "sft_accuracy": "X", "sft_grounding": "O", "sft_review": "상임위원회 심사 절차 대신 발의 정보 또는 통과 날짜만 답했다."}
+{"id": "train:57240", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:57241", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:57242", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:57243", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:57244", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "X", "sft_grounding": "O", "sft_review": "판결 내용의 일부만 제시해 해석의 근거인 최고재판소 판결을 식별하지 못했다."}
+{"id": "train:57245", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:57248", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:57249", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:57252", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:57253", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:57254", "base_accuracy": "O", "base_grounding": "X", "sft_accuracy": "O", "sft_grounding": "X", "sft_review": "창당이라는 조치는 맞지만 질문의 주어를 그대로 받으면 창당한 탈당 인사와 자민당이 구분되지 않는다."}
+{"id": "train:57255", "base_accuracy": "O", "base_grounding": "X", "sft_accuracy": "O", "sft_grounding": "X", "sft_review": "창당이라는 조치는 맞지만 질문의 주어를 그대로 받으면 창당한 탈당 인사와 자민당이 구분되지 않는다."}
+{"id": "train:57256", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:57257", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:57258", "base_accuracy": "O", "base_grounding": "X", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:57259", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:57260", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:57261", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:57262", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:57263", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:57264", "base_accuracy": "X", "base_grounding": "X", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:57265", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:57266", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:57267", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:57268", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:57269", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:57270", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:57271", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:57272", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:57273", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:57274", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:57275", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:57276", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:57277", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:57278", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "X", "sft_grounding": "O", "sft_review": "지지를 얻는다는 질문의 전제를 되풀이하고 대선거구제로 전환하는 방안을 제시하지 않았다."}
+{"id": "train:57279", "base_accuracy": "O", "base_grounding": "X", "sft_accuracy": "X", "sft_grounding": "O", "sft_review": "지지를 얻는다는 질문의 전제를 되풀이하고 대선거구제로 전환하는 방안을 제시하지 않았다."}
+{"id": "train:58552", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:58553", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:59024", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:59025", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:59054", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "X", "sft_grounding": "O", "sft_review": "주소창에 입력할 정보를 ‘그 정보’라고만 해 일련번호·공포번호·공포일을 식별할 수 없다."}
+{"id": "train:59055", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "X", "sft_grounding": "O", "sft_review": "주소창에 입력할 정보를 ‘그 정보’라고만 해 일련번호·공포번호·공포일을 식별할 수 없다."}
+{"id": "train:61657", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:61672", "base_accuracy": "O", "base_grounding": "X", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:61673", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:61674", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:61676", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
+{"id": "train:61677", "base_accuracy": "O", "base_grounding": "O", "sft_accuracy": "O", "sft_grounding": "O", "sft_review": "질문에 필요한 핵심과 입력 근거를 충족함."}
