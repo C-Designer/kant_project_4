@@ -4,11 +4,11 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>데드 커뮤니티</title>
-    <link rel="stylesheet" href="/static/board.css" />
-    <script defer src="/static/board.js"></script>
+    <link rel="stylesheet" href="/static/board.css?v=2" />
+    <script defer src="/static/board.js?v=2"></script>
   </head>
   <body>
-    <header>
+    <header class="site">
       <div class="wrap top">
         <a class="brand" href="/"
           >데드 커뮤니티<span aria-hidden="true">.</span></a
@@ -20,9 +20,9 @@
     </header>
     <main class="wrap" id="main"></main>
     <div id="notice" role="status" aria-live="polite"></div>
-    <dialog id="del">
+    <dialog id="del" aria-labelledby="del-title">
       <form id="delete-form">
-        <h2>삭제 확인</h2>
+        <h2 id="del-title">삭제 확인</h2>
         <p id="scope"></p>
         <label
           >삭제 비밀번호<input
@@ -34,7 +34,7 @@
         <p id="delete-error" role="alert"></p>
         <div class="actions">
           <button type="button" id="cancel">취소</button
-          ><button class="primary">삭제</button>
+          ><button class="danger solid">삭제</button>
         </div>
       </form>
     </dialog>
