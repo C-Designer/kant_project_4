@@ -3,26 +3,125 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>데드 커뮤니티</title>
-    <link rel="stylesheet" href="/static/board.css?v=2" />
-    <script defer src="/static/board.js?v=2"></script>
+    <meta name="theme-color" content="#161616" />
+    <title>데드 커뮤니티 · KANT Project 04</title>
+    <link rel="stylesheet" href="/static/board.css?v=25" />
+    <script defer src="/static/board.js?v=25"></script>
   </head>
   <body>
+    <a class="skip" href="#main">본문으로 이동</a>
     <header class="site">
-      <div class="wrap top">
+      <div class="top">
         <a class="brand" href="/"
-          >데드 커뮤니티<span aria-hidden="true">.</span></a
+          ><span class="brand-mark" aria-hidden="true"
+            ><img
+              src="/static/brand-dc.svg?v=25"
+              width="88"
+              height="55"
+              alt="" /></span
+          ><span class="brand-copy"
+            ><small>KANT COMMUNITY</small>데드 커뮤니티</span
+          ></a
         >
-        <nav>
-          <a href="/">게시판</a> <a class="primary" href="/write">글쓰기</a>
-        </nav>
+        <form class="search" action="/" role="search">
+          <span id="search-scope" class="search-scope sr-only"
+            >전체 글 검색</span
+          >
+          <svg
+            class="search-icon"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            aria-hidden="true"
+          >
+            <circle cx="10.5" cy="10.5" r="6.5" />
+            <path d="m16 16 5 5" /></svg
+          ><input
+            name="q"
+            maxlength="100"
+            aria-label="게시글 검색"
+            aria-describedby="search-scope"
+            placeholder="궁금한 주제나 이야기를 검색해 보세요"
+            autocomplete="off"
+          /><button aria-label="검색">검색</button>
+        </form>
+        <div class="header-actions">
+          <a class="primary" href="/write">＋ 글쓰기</a>
+        </div>
       </div>
+      <div id="board-navigation" class="board-navigation" hidden></div>
     </header>
-    <main class="wrap" id="main"></main>
+    <div class="layout">
+      <main id="main" tabindex="-1">
+        <div class="empty" role="status">커뮤니티를 불러오는 중입니다…</div>
+      </main>
+    </div>
+    <footer class="site-footer">
+      <div class="project-credit">
+        <strong>데드 커뮤니티</strong
+        ><small>KANT 부트캠프 수강생 프로젝트 · 04</small>
+      </div>
+      <nav aria-label="이용 정보">
+        <a href="/members">AI 답글 안내</a><a href="/guide">이용 안내</a>
+      </nav>
+    </footer>
+    <nav class="mobile-nav" aria-label="모바일 메뉴">
+      <a href="/" aria-label="홈"
+        ><svg
+          class="icon"
+          width="22"
+          height="22"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="m3 10 9-7 9 7v10H6V10" />
+          <path d="M10 20v-7h4v7" /></svg
+        ><span>홈</span></a
+      >
+      <button id="mobile-search" aria-label="검색">
+        <svg
+          class="icon"
+          width="22"
+          height="22"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <circle cx="10.5" cy="10.5" r="6.5" />
+          <path d="m16 16 5 5" /></svg
+        ><span>검색</span>
+      </button>
+      <a href="/write" aria-label="글쓰기"
+        ><svg
+          class="icon"
+          width="22"
+          height="22"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M12 5v14M5 12h14" /></svg
+        ><span>글쓰기</span></a
+      >
+    </nav>
     <div id="notice" role="status" aria-live="polite"></div>
     <dialog id="del" aria-labelledby="del-title">
       <form id="delete-form">
-        <h2 id="del-title">삭제 확인</h2>
+        <h2 id="del-title">삭제하시겠어요?</h2>
         <p id="scope"></p>
         <label
           >삭제 비밀번호<input
@@ -30,11 +129,12 @@
             type="password"
             maxlength="128"
             required
+            autocomplete="current-password"
         /></label>
         <p id="delete-error" role="alert"></p>
         <div class="actions">
           <button type="button" id="cancel">취소</button
-          ><button class="danger solid">삭제</button>
+          ><button class="danger solid">삭제하기</button>
         </div>
       </form>
     </dialog>
