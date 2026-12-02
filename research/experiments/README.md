@@ -38,6 +38,7 @@ research/experiments/<이름>/<YYMMDD>-<짧은-설명>/     예: research/experi
 
 시작할 때 한 줄을 추가하고, 끝나면 결과를 채웁니다. (이 표는 누구나 바로 고칩니다.)
 
-| 실험 ID | 바꾼 것 | 상태 | 개발 문항 적합 수 | Hub 커밋 |
+| 실험 ID 또는 모델명 | 바꾼 것 | 판정 상태 | dev 동시 통과 (지정 원문) | Hub 커밋 |
 | --- | --- | --- | --- | --- |
-| (기본 모델) `qwen3-14b-base` | 없음 | 예정 | /D | 해당 없음 |
+| `qwen3-14b-base` | 수업 기본 모델 | 팀 확정 | 270/315 | 해당 없음 |
+| [`team02-sft`](../evaluation/dev/team02-sft.md) | 128문항 QLoRA | Codex 1차 판정 | 278/315 | `6b50826ce61b` |
