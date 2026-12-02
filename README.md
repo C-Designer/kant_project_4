@@ -53,20 +53,26 @@
 
 ## 6. 서비스와 Langfuse 기록
 
-작성 예정: 서비스 코드 위치, 대표 질문 한 건의 Langfuse trace 링크 또는 캡처 (검색 지문, 최종 모델 입력, 모델 버전, 응답).
+FastAPI·SQLite 게시판에서 익명 글과 댓글을 쓰고 페르소나 답글을 받습니다. AI 답글에는 모델명·처리 시간·실제 입력 지문을 표시하며, 모델이 지목한 지문은 인용 표시로 구분합니다. 팀 Langfuse 키 설정 후 대표 요청의 trace 링크를 기록합니다. [앱 코드](src/dead_community/app.py) · [구현 계획](docs/07-mvp-plan.md)
 
 ## 7. 실행 방법
 
 ```bash
-uv sync
-cp .env.example .env    # Endpoint, Hugging Face, Langfuse 값을 채운다
-uv run pytest
-uv run python scripts/check_splits.py
+uv sync --group data-prep
+test -f .env || cp .env.example .env
+uv run --group data-prep pytest
+uv run --group data-prep python scripts/check_splits.py
 ```
 
 로컬 FastAPI는 튜터가 안내한 주소를 `HF_ENDPOINT_URL`에, 호출용 토큰을 `HF_TOKEN`에 넣습니다. 기본 호출명은 `qwen3-14b-base`입니다. 팀 모델 배포 후 회신에 맞춰 `HF_ENDPOINT_URL`과 `SERVICE_MODEL`을 갱신합니다. 업로드용 토큰은 Colab 보안 비밀 `HF_UPLOAD_TOKEN`에 저장합니다. [실습 가이드](https://app.notion.com/424169811838801dad56f02e8b5fbbb7)
 
-서비스 실행 명령은 FastAPI 연결 뒤 추가합니다.
+저장소 루트에서 [고정 토크나이저 파일 2개를 준비](research/evaluation/dev/README.md)하고 앱을 실행합니다.
+
+```bash
+uv run --group data-prep uvicorn src.dead_community.app:app --host 127.0.0.1 --port 8764 --workers 1 --no-access-log
+```
+
+브라우저에서 [로컬 게시판](http://127.0.0.1:8764)을 엽니다. SQLite 기본 경로는 `outputs/community/board.sqlite3`이며 `BOARD_DB`로 바꿀 수 있습니다. 이 로컬 구성은 앱 프로세스와 생성 작업자를 하나씩 사용합니다. 작성 후 답글이 순차적으로 나타납니다. 생성 실패 시 작성한 브라우저에서 실패한 답글을 재시도할 수 있습니다. RAG 호출과 추적에는 글 본문·대화·검색 지문을 사용합니다. 팀 Langfuse 키와 호스트를 설정하면 검색 및 생성 span을 기록합니다.
 
 ## 8. 발표자료
 

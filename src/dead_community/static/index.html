@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>데드 커뮤니티</title>
+    <link rel="stylesheet" href="/static/board.css" />
+    <script defer src="/static/board.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="wrap top">
+        <a class="brand" href="/"
+          >데드 커뮤니티<span aria-hidden="true">.</span></a
+        >
+        <nav>
+          <a href="/">게시판</a> <a class="primary" href="/write">글쓰기</a>
+        </nav>
+      </div>
+    </header>
+    <main class="wrap" id="main"></main>
+    <div id="notice" role="status" aria-live="polite"></div>
+    <dialog id="del">
+      <form id="delete-form">
+        <h2>삭제 확인</h2>
+        <p id="scope"></p>
+        <label
+          >삭제 비밀번호<input
+            name="password"
+            type="password"
+            maxlength="128"
+            required
+        /></label>
+        <p id="delete-error" role="alert"></p>
+        <div class="actions">
+          <button type="button" id="cancel">취소</button
+          ><button class="primary">삭제</button>
+        </div>
+      </form>
+    </dialog>
+  </body>
+</html>

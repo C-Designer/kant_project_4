@@ -1,0 +1,126 @@
+"""Ground community replies in the same BM25 corpus as the development run."""
+import json
+import os
+from contextlib import nullcontext
+from functools import lru_cache
+from pathlib import Path
+from typing import Any
+
+import httpx
+import numpy as np
+import yaml
+from langchain_core.documents import Document
+from langchain_core.retrievers import BaseRetriever
+from rank_bm25 import BM25Okapi
+
+from research.evaluation.run_dev import Inputs, chunks, terms
+from scripts.freeze_splits import DATA, read_rows
+
+
+class CorpusRetriever(BaseRetriever):
+    documents: list[Document]
+    index: Any
+
+    def _get_relevant_documents(self, query, *, run_manager):
+        scores = self.index.get_scores(terms(query))
+        indices = np.argsort(-scores, kind="stable")[:20]
+        return [self.documents[i] for i in indices if scores[i] > 0][:5]
+
+
+class ReplyModel:
+    def __init__(self, prompt):
+        self.prompt = prompt
+        self.config = yaml.safe_load(Path("config/generation.yaml").read_text())
+        self.model = os.getenv("SERVICE_MODEL") or "qwen3-14b-base"
+        self.inputs = Inputs()
+        documents = []
+        for row in read_rows(DATA / "corpus.jsonl"):
+            for text in chunks(row["context"], self.inputs.tokenizer):
+                if text.strip():
+                    documents.append(Document(page_content=text, metadata={
+                        "id": row["context_id"], "title": row["doc_title"]}))
+        self.retriever = CorpusRetriever(documents=documents, index=BM25Okapi([
+            terms(d.metadata["title"] + " " + d.page_content) for d in documents]))
+        self.tracer = None
+        if os.getenv("LANGFUSE_PUBLIC_KEY") and os.getenv("LANGFUSE_SECRET_KEY"):
+            from langfuse import Langfuse
+            self.tracer = Langfuse(base_url=os.getenv("LANGFUSE_HOST") or None)
+
+    @lru_cache(maxsize=32)
+    def retrieve(self, query):
+        return self.retriever.invoke(query)
+
+    def pack(self, role, context, docs):
+        persona = self.prompt["personas"][role]
+        system = "\n".join((self.prompt["system"], persona["instruction"],
+                            "말투 예시(현재 대화와 무관): " + persona["example"],
+                            "아래 사용자 JSON의 target에 직접 답하라. 사실 설명에는 [S1]처럼 evidence의 id를 인용하라."))
+        data = dict(context, recent=list(context["recent"]), evidence=[])
+
+        def messages():
+            return [{"role": "system", "content": system},
+                    {"role": "user", "content": json.dumps(data, ensure_ascii=False)}]
+
+        def fits():
+            return self.inputs.length(messages()) <= self.inputs.cap
+
+        # Leave space for a retrieved passage; trim peripheral context first.
+        while data["recent"] and self.inputs.length(messages()) > self.inputs.cap - 450:
+            data["recent"].pop(0)
+        for key in ("post", "parent", "target"):
+            while data[key] and len(data[key]) > 120 and self.inputs.length(messages()) > self.inputs.cap - 450:
+                text = data[key]
+                keep = len(text) // 3
+                data[key] = text[:keep] + "…" + text[-keep:]
+        for doc in docs:
+            snippet = dict(id=f"S{len(data['evidence']) + 1}", title=doc.metadata["title"], text=doc.page_content)
+            data["evidence"].append(snippet)
+            if fits():
+                continue
+            lo, hi = 0, len(doc.page_content)
+            while lo < hi:
+                mid = (lo + hi + 1) // 2
+                snippet["text"] = doc.page_content[:mid]
+                if fits():
+                    lo = mid
+                else:
+                    hi = mid - 1
+            snippet["text"] = doc.page_content[:lo]
+            if not snippet["text"].strip():
+                data["evidence"].pop()
+            break
+        if not fits():
+            raise ValueError("Input exceeds the model budget")
+        return messages(), data["evidence"]
+
+    def observe(self, **fields):
+        return self.tracer.start_as_current_observation(**fields) if self.tracer else nullcontext()
+
+    def __call__(self, role, context):
+        url, token = os.getenv("HF_ENDPOINT_URL"), os.getenv("HF_TOKEN")
+        if not url or not token:
+            raise RuntimeError("Endpoint configuration missing")
+        query = context["target"]
+        if len(query.split()) < 6:
+            query = " ".join(dict.fromkeys(s for s in (query, context["parent"], context["post"]) if s))
+        with self.observe(name="community-reply", input=context["target"]):
+            with self.observe(name="bm25", as_type="retriever", input=query) as span:
+                docs = self.retrieve(query)
+                if span:
+                    span.update(output=[d.metadata for d in docs])
+            messages, evidence = self.pack(role, context, docs)
+            with self.observe(name="persona-reply", as_type="generation", model=self.model, input=messages) as gen:
+                response = httpx.post(url.rstrip("/") + "/v1/chat/completions",
+                    headers={"Authorization": "Bearer " + token}, timeout=60,
+                    json={"model": self.model, "messages": messages, "chat_template_kwargs": {"enable_thinking": False},
+                          "temperature": self.config["temperature"], "top_p": self.config["top_p"],
+                          "seed": self.config["seed"], "max_tokens": self.config["max_new_tokens"]})
+                response.raise_for_status()
+                answer = response.json()["choices"][0]["message"]["content"].strip()
+                if not answer:
+                    raise ValueError("Empty model reply")
+                if gen:
+                    gen.update(output=answer)
+        sources = [dict(e, context_id=doc.metadata["id"], cited="[" + e["id"] + "]" in answer)
+                   for e, doc in zip(evidence, docs)]
+        return answer, sources
