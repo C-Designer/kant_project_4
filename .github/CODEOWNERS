@@ -1,4 +1,4 @@
-# 공용 영역은 PR + 1명 승인으로만 바꾼다 (docs/03-working-agreement.md).
+# 공용 영역은 PR로 변경하며 담당자 리뷰는 선택 사항이다 (docs/03-working-agreement.md).
 # 개인 실험 폴더는 폴더 주인이 main에 바로 푸시한다.
 
 /data/splits/              @C-Designer @ysl727727 @ho-yu @jeongrolee-tech

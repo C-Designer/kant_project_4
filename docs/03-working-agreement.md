@@ -26,11 +26,11 @@ docs/, presentation/       설계 문서와 발표 자료
 
 | 영역 | 경로 | 바꾸는 방법 |
 | --- | --- | --- |
-| 공용 | `data/splits/`, `data/preference_pairs/`, `config/`, `prompts/`, `src/`, `scripts/`, `research/evaluation/`, `research/training/`, `README.md`, `docs/` | 브랜치를 만들어 PR, 1명 승인 뒤 병합 |
+| 공용 | `data/splits/`, `data/preference_pairs/`, `config/`, `prompts/`, `src/`, `scripts/`, `research/evaluation/`, `research/training/`, `README.md`, `docs/` | 브랜치를 만들어 PR로 병합. 팀원 리뷰는 선택 사항 |
 | 개인 | `research/experiments/<본인>/` | main에 바로 푸시 |
 | 누구나 | `research/experiments/README.md`의 실험 현황표 | main에 바로 푸시 |
 
-GitHub에서 강제하지는 않고 약속으로 지킵니다. `.github/CODEOWNERS`가 PR 검토자를 자동으로 지정합니다.
+`.github/CODEOWNERS`가 담당자에게 리뷰를 요청합니다. PR 작성자는 승인 대기 없이 병합할 수 있습니다.
 
 ## 동결 시점
 
