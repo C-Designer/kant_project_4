@@ -8,7 +8,6 @@ import httpx
 import yaml
 from vercel.queue import Message, subscribe
 
-from src.dead_community.board.postgres import deployed_board
 
 
 @lru_cache(maxsize=1)
@@ -40,7 +39,9 @@ def process_reply(board, target, role, load_model=responder, attempt=1):
 
 
 @subscribe(topic="community-replies", max_concurrency=2, retry_after=45)
-async def generate_reply(message: Message[dict[str, object]]):
+async def generate_reply(message: Message):
+    from src.dead_community.board.postgres import deployed_board
+
     def run():
         job = message.payload
         process_reply(deployed_board(), job["target"], job["role"], attempt=message.metadata.delivery_count)

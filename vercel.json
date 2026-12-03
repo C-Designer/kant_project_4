@@ -1,4 +1,9 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "framework": "fastapi"
+  "framework": "fastapi",
+  "functions": {
+    "src/dead_community/app.py": {
+      "excludeFiles": "{.env,.env.*,outputs/community/**,outputs/dev-baseline/**,docs/**,research/evaluation/dev/**,research/training/**,tests/**}"
+    }
+  }
 }

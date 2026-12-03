@@ -12,3 +12,5 @@ research/evaluation/dev
 data/datasets/finance-legal-mrc/*candidates.jsonl
 .pytest_cache
 **/__pycache__
+_uv
+_vc_queue_handlers
