@@ -45,7 +45,7 @@
 
 ## 5. 비교 결과
 
-개발 315문항에 지정 원문을 제공했을 때 정확성과 입력 근거를 모두 충족한 답변은 기본 모델 270건(팀 확정), 첫 SFT 278건(Codex 1차 판정)이었다. [모델별 성능과 문항별 판정](research/evaluation/dev/team02-sft.md) · [다음 실험 기록 양식](research/experiments/_template/README.md)
+개발 315문항에 지정 원문을 제공했을 때 정확성과 입력 근거를 모두 충족한 답변은 기본 모델 270건(팀 확정), 첫 SFT 278건(Codex 1차 판정)이었다. [모델별 성능과 문항별 판정](research/evaluation/dev/team02-sft.md) · [다음 실험 기록 양식](research/experiments/_template/README.md) · [기본 모델 315문항 실제 검수 과정](research/evaluation/dev/README.md#기본-모델-315문항-실제-검수-과정)
 
 작성 예정:
 - 개발 문항, 지정 원문 비교표 (`research/evaluation/dev/`): 개선·유지·악화 문항 수
