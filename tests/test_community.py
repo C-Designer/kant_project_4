@@ -81,7 +81,9 @@ def test_community_features_are_scoped_and_survive_restart(tmp_path):
     db = tmp_path / 'community.db'
     app = create_app(db, worker=False)
     with TestClient(app) as owner, TestClient(create_app(db, worker=False)) as visitor:
-        assert len(owner.get('/api/community').json()['personas']) == 8
+        personas = owner.get('/api/community').json()['personas']
+        assert len({p['nickname'] for p in personas}) == len(personas) == 8
+        assert all(set(p) == {'id', 'nickname', 'description'} for p in personas)
         post = owner.post('/api/posts', json=dict(FORM, title='입법 과정', category='law')).json()['id']
         path = f'/api/posts/{post}'
         assert owner.post('/api/posts', json=dict(FORM, title='bad', category='invalid')).status_code == 422

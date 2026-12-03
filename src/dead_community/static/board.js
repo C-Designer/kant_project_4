@@ -340,6 +340,8 @@ function author(row, to) {
     escapeText(row.name) +
     "</b>" +
     (row.ai ? '<span class="badge">AI</span>' : "") +
+    (row.ai && row.persona === "claim_checker" && row.name === "철민_gang"
+      ? '<span class="badge">근거가 맞지 않을 수 있는 AI</span>' : "") +
     (row.mine
       ? '<span class="badge">' + (row.title ? "내 글" : "내 댓글") + "</span>"
       : "") +
@@ -1100,7 +1102,7 @@ async function init() {
         .map(
           (p) =>
             '<section class="response-method"><h2>' +
-            escapeText(p.name) +
+            escapeText(p.nickname) +
             "</h2><p>" +
             escapeText(p.description) +
             "</p></section>",
