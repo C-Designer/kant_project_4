@@ -52,9 +52,9 @@ class ReplyModel:
 
     def pack(self, role, context, docs):
         persona = self.prompt["personas"][role]
-        system = "\n".join((self.prompt["system"], persona["instruction"],
+        system = "\n".join((self.prompt["system"], "가상 정치 성향: " + persona["orientation"], persona["instruction"],
                             "말투 예시(현재 대화와 무관): " + persona["example"],
-                            "아래 사용자 JSON의 target에 직접 답하라. 사실 설명에는 [S1]처럼 evidence의 id를 인용하라."))
+                            self.prompt["output_check"]))
         data = dict(context, recent=list(context["recent"]), evidence=[])
 
         def messages():

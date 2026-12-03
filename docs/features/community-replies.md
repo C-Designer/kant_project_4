@@ -16,3 +16,7 @@
 ## 근거와 검증
 
 [확정 당시의 커뮤니티 원문](https://github.com/C-Designer/kant_project_4/blob/ef7428f298b6ef2b185c21d16ca5ae3b98cf0365/docs/05-community.md) · [서비스 동작을 대조한 Codex 대화](codex://threads/01a2398a-8b99-7902-806f-841c8d1a08e6) · [현재 역할 및 안내 변경](https://github.com/C-Designer/kant_project_4/commit/b69054fba4ade0108a6d7e82f089e1e9dd816259) · [재시도와 대화 가지 테스트](../../tests/test_community.py)
+
+### 페르소나 표시와 근거 확인
+
+페르소나는 고정 ID로 배정한다. 화면은 닉네임과 설명을 표시하고 별도 캐릭터명을 두지 않는다. 정치 성향은 가상 설정이다. 철민_gang의 새 댓글에는 근거가 질문과 맞지 않을 수 있다는 안내를 함께 표시한다. 이전에 저장된 댓글의 작성자명은 바꾸지 않는다.

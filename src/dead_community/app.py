@@ -167,7 +167,7 @@ def create_app(path=None, responder=None, worker=True):
     @api.get("/api/community")
     def community():
         return {"ai_configured": bool(os.getenv("HF_ENDPOINT_URL") and os.getenv("HF_TOKEN")),
-                "personas": [{"id": key, "name": value["name"], "nickname": value["nickname"], "description": value.get("description", "")}
+                "personas": [{"id": key, "nickname": value["nickname"], "description": value.get("description", "")}
                              for key, value in prompt["personas"].items()]}
 
     @api.put("/api/posts/{post}/reactions/{kind}")
