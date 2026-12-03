@@ -91,6 +91,10 @@ uv run --group data-prep uvicorn src.dead_community.app:app --host 127.0.0.1 --p
 
 ### Vercel 배포
 
+**[운영 게시판 열기](https://kant-dead-community.vercel.app)**
+
+2026년 12월 3일 기준, 운영과 Preview는 각각 별도의 Neon PostgreSQL을 사용한다. 운영 게시판에서 도시재생법 질문을 등록하고, 배포 모델 `team02-sft`가 검색 지문 5개를 받아 출처 `[S1]`을 인용한 댓글을 저장한 것을 확인했다. 이 점검은 게시판·큐·모델 연결을 확인한 것으로, 답변 품질은 [별도 개발 평가](research/evaluation/dev/team02-sft.md)에 기록했다.
+
 FastAPI와 AI 답글 워커는 같은 프로젝트에서 배포한다. Vercel 환경에서는 PostgreSQL에 게시판을 보관하고, Vercel Queues의 `community-replies` 구독자가 페르소나별 답변을 생성한다. 게시글과 작업을 한 트랜잭션에서 생성한다. 같은 메시지가 재전달돼도 답글은 한 번만 저장한다.
 
 1. Vercel 프로젝트를 저장소 루트에 연결하고 Preview와 Production에 각각 PostgreSQL의 `DATABASE_URL`을 설정한다. 런타임 DB 계정은 처음 실행할 때 테이블과 인덱스를 생성할 수 있어야 한다.
