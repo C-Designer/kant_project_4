@@ -69,6 +69,12 @@ def like_pattern(text):
 
 
 class Board:
+    search_operator = "LIKE"
+    stats = STATS
+    tag_rows = "json_each(e.tags)"
+    latest_read = "MAX(last_id,excluded.last_id)"
+    job_order = "rowid"
+
     def __init__(self, path, personas):
         self.path = Path(path)
         self.path.parent.mkdir(parents=True, exist_ok=True)
@@ -165,12 +171,16 @@ class Board:
                     )]
             ident = db.execute("""
                 INSERT INTO entries(post,parent,title,body,name,prefix,owner,salt,digest,category,tags)
-                VALUES(?,?,?,?,?,?,?,?,?,?,?)""",
-                (post, parent, title, body, name, prefix, owner, salt, digest, category, json.dumps(tags))).lastrowid
+                VALUES(?,?,?,?,?,?,?,?,?,?,?) RETURNING id""",
+                (post, parent, title, body, name, prefix, owner, salt, digest, category, json.dumps(tags))).fetchone()[0]
             roles = select_reply_personas(str(ident), self.personas, is_new_post=post is None,
                                          target_persona=role, existing_reply_personas=previous)
             db.executemany("INSERT INTO jobs(target,persona) VALUES(?,?)", [(ident, r) for r in roles])
+            self.publish(ident, roles)
             return ident
+
+    def publish(self, target, roles):
+        """The local worker reads pending jobs directly from SQLite."""
 
     def delete(self, ident, password):
         with self.db(True) as db:
@@ -201,13 +211,13 @@ class Board:
 
     def enrich(self, db, ident, viewer):
         return self.post_item(db.execute(
-            f"SELECT e.*, {STATS} FROM entries e WHERE e.id=:id", dict(id=ident, viewer=viewer)
+            f"SELECT e.*, {self.stats} FROM entries e WHERE e.id=:id", dict(id=ident, viewer=viewer)
         ).fetchone(), viewer)
 
     def listing(self, viewer):
         with self.db() as db:
             return [self.post_item(r, viewer) for r in db.execute(
-                f"SELECT e.*, {STATS} FROM entries e WHERE e.post IS NULL ORDER BY e.id DESC",
+                f"SELECT e.*, {self.stats} FROM entries e WHERE e.post IS NULL ORDER BY e.id DESC",
                 dict(viewer=viewer))]
 
     def feed(self, viewer, *, q="", category=None, tags=None, view="all", sort="latest", page=1, page_size=20):
@@ -215,14 +225,14 @@ class Board:
         selected = list(dict.fromkeys([*(tags or []), *([category] if category else [])]))
         if selected:
             placeholders = ",".join(f":tag_{index}" for index in range(len(selected)))
-            where.append(f"EXISTS (SELECT 1 FROM json_each(e.tags) WHERE value IN ({placeholders}))")
+            where.append(f"EXISTS (SELECT 1 FROM {self.tag_rows} AS t WHERE value IN ({placeholders}))")
             args.update({f"tag_{index}": tag for index, tag in enumerate(selected)})
         if q:
-            where.append("(e.title LIKE :q ESCAPE '\\' OR e.body LIKE :q ESCAPE '\\')")
+            where.append(f"(e.title {self.search_operator} :q ESCAPE '\\' OR e.body {self.search_operator} :q ESCAPE '\\')")
             args["q"] = like_pattern(q)
         if view == "activity":
             where.append("e.owner=:viewer")
-        posts = f"""WITH posts AS (SELECT e.*, {STATS} FROM entries e WHERE {" AND ".join(where)})
+        posts = f"""WITH posts AS (SELECT e.*, {self.stats} FROM entries e WHERE {" AND ".join(where)})
             SELECT {{}} FROM posts""" + (f" WHERE {POPULAR}" if view == "popular" else "")
         with self.db() as db:
             total = db.execute(posts.format("COUNT(*)"), args).fetchone()[0]
@@ -236,12 +246,12 @@ class Board:
         with self.db() as db:
             categories = dict.fromkeys(CATEGORIES, 0)
             for name, count in db.execute(
-                    "SELECT t.value, COUNT(*) FROM entries e, json_each(e.tags) t WHERE e.post IS NULL GROUP BY t.value"):
+                    f"SELECT t.value, COUNT(*) FROM entries e, {self.tag_rows} t WHERE e.post IS NULL GROUP BY t.value"):
                 if name in categories:
                     categories[name] = count
-            total, mine = db.execute("""SELECT COUNT(*), COALESCE(SUM(owner IS :viewer), 0)
+            total, mine = db.execute("""SELECT COUNT(*), COALESCE(SUM(CASE WHEN owner=:viewer THEN 1 ELSE 0 END), 0)
                 FROM entries WHERE post IS NULL""", args).fetchone()
-            hot = db.execute(f"""WITH posts AS (SELECT e.*, {STATS} FROM entries e WHERE e.post IS NULL)
+            hot = db.execute(f"""WITH posts AS (SELECT e.*, {self.stats} FROM entries e WHERE e.post IS NULL)
                 SELECT * FROM posts WHERE {POPULAR} ORDER BY {ORDERS["popular"]} LIMIT 3""", args)
             return dict(total=total, mine=mine, categories=categories,
                         hot=[self.post_item(r, viewer) for r in hot],
@@ -253,7 +263,7 @@ class Board:
             if row["post"] is not None or row["deleted"]:
                 raise BoardError(404, "게시글을 찾을 수 없습니다.")
             if active:
-                db.execute("INSERT OR IGNORE INTO reactions VALUES(?,?,?)", (ident, viewer, kind))
+                db.execute("INSERT INTO reactions VALUES(?,?,?) ON CONFLICT DO NOTHING", (ident, viewer, kind))
             else:
                 db.execute("DELETE FROM reactions WHERE entry=? AND viewer=? AND kind=?", (ident, viewer, kind))
             return self.enrich(db, ident, viewer)
@@ -281,7 +291,7 @@ class Board:
                          body=r["excerpt"], created=r["created"], kind=r["kind"], unread=bool(r["unread"]))
                     for r in db.execute(f"""SELECT e.id, e.post, e.name, e.created,
                         p.title AS post_title, substr(e.body,1,:excerpt) AS excerpt,
-                        CASE WHEN t.owner IS :viewer AND t.deleted=0 THEN 'reply' ELSE 'comment' END AS kind,
+                        CASE WHEN t.owner=:viewer AND t.deleted=0 THEN 'reply' ELSE 'comment' END AS kind,
                         e.id>:last AND NOT EXISTS(SELECT 1 FROM notification_item_reads i
                             WHERE i.viewer=:viewer AND i.entry=e.id) AS unread
                     FROM entries e JOIN entries p ON p.id=e.post LEFT JOIN entries t ON t.id=e.parent
@@ -297,7 +307,7 @@ class Board:
                               dict(viewer=viewer, id=ident)).fetchone():
                 raise BoardError(404, "알림을 찾을 수 없습니다.")
             if ident > self.watermark(db, viewer):
-                db.execute("INSERT OR IGNORE INTO notification_item_reads VALUES(?,?)", (viewer, ident))
+                db.execute("INSERT INTO notification_item_reads VALUES(?,?) ON CONFLICT DO NOTHING", (viewer, ident))
 
     def read_notifications(self, viewer, last_id):
         with self.db(True) as db:
@@ -307,8 +317,8 @@ class Board:
                 AND e.id IN {NOTIFIES} AND {NOT_MINE}""", dict(viewer=viewer, last=last_id)).fetchone()[0]
             if last is None:
                 return
-            db.execute("""INSERT INTO notification_reads VALUES(?,?) ON CONFLICT(viewer)
-                DO UPDATE SET last_id=MAX(last_id,excluded.last_id)""", (viewer, last))
+            db.execute(f"""INSERT INTO notification_reads VALUES(?,?) ON CONFLICT(viewer)
+                DO UPDATE SET last_id={self.latest_read}""", (viewer, last))
             db.execute("""DELETE FROM notification_item_reads WHERE viewer=? AND entry<=
                 (SELECT last_id FROM notification_reads WHERE viewer=?)""", (viewer, viewer))
 
@@ -324,17 +334,19 @@ class Board:
                 GROUP BY target,status""", (ident, ident))]
             return dict(post=self.enrich(db, ident, viewer), comments=comments, jobs=jobs)
 
-    def next_job(self):
+    def next_job(self, target=None, role=None):
         # Single worker: a pending job stays durable until its result commits.
-        with self.db() as db:
-            job = db.execute("""SELECT target,persona FROM jobs WHERE status='pending'
-                              ORDER BY target, rowid LIMIT 1""").fetchone()
+        with self.db(target is not None) as db:
+            condition = " AND target=? AND persona=?" if target is not None else ""
+            args = (target, role) if target is not None else ()
+            job = db.execute(f"""SELECT target,persona FROM jobs WHERE status='pending'{condition}
+                              ORDER BY target, {self.job_order} LIMIT 1""", args).fetchone()
             if job is None:
                 return None
             t = self.get(db, job["target"])
             root = self.get(db, t["post"]) if t["post"] else t
             parent = self.get(db, t["parent"]) if t["parent"] else None
-            recent = db.execute("""SELECT body FROM entries WHERE post=? AND parent IS ?
+            recent = db.execute("""SELECT body FROM entries WHERE post=? AND parent IS NOT DISTINCT FROM ?
                 AND id<? AND deleted=0 ORDER BY id DESC LIMIT 6""",
                 (t["post"], t["parent"], t["id"])).fetchall() if t["post"] else []
             ctx = dict(post=f"{root['title']}\n{root['body']}", target=t["body"],
@@ -357,4 +369,5 @@ class Board:
         with self.db(True) as db:
             if self.get(db, target)["owner"] != viewer:
                 raise BoardError(403, "작성한 브라우저에서 다시 시도해 주세요.")
-            db.execute("UPDATE jobs SET status='pending' WHERE target=? AND status='failed'", (target,))
+            jobs = db.execute("UPDATE jobs SET status='pending' WHERE target=? AND status='failed' RETURNING persona", (target,)).fetchall()
+            self.publish(target, [r[0] for r in jobs])

@@ -88,3 +88,11 @@ uv run --group data-prep uvicorn src.dead_community.app:app --host 127.0.0.1 --p
 ## 8. 발표자료
 
 작성 예정: `presentation/`에 PPTX와 PDF. 발표용 녹화 영상에는 질문 한 건의 실제 답변, 근거 출처, 같은 요청의 Langfuse 기록을 담습니다.
+
+### Vercel 배포
+
+FastAPI와 AI 답글 워커는 같은 프로젝트에서 배포한다. Vercel 환경에서는 PostgreSQL에 게시판을 보관하고, Vercel Queues의 `community-replies` 구독자가 페르소나별 답변을 생성한다. 게시글과 작업을 한 트랜잭션에서 생성한다. 같은 메시지가 재전달돼도 답글은 한 번만 저장한다.
+
+1. Vercel 프로젝트를 저장소 루트에 연결하고 Preview와 Production에 각각 PostgreSQL의 `DATABASE_URL`을 설정한다. 런타임 DB 계정은 처음 실행할 때 테이블과 인덱스를 생성할 수 있어야 한다.
+2. 서버 환경변수에 튜터가 제공한 `HF_ENDPOINT_URL`, 호출용 `HF_TOKEN`, `SERVICE_MODEL=team02-sft`를 넣는다. 빌드에서 고정 리비전의 토크나이저를 받아 체크섬을 검증한다.
+3. Preview에서 글을 작성하고 댓글 생성·출처 표시·새로고침 후 보존을 확인한 뒤 Production에 배포한다. 모델 호출이 실패한 작업은 작성자가 게시판에서 재시도할 수 있다.

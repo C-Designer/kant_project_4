@@ -27,3 +27,6 @@ wandb/
 .DS_Store
 .vscode/
 .idea/
+.vercel/
+/_uv/
+/_vc_queue_handlers/

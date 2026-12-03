@@ -107,16 +107,21 @@ def create_app(path=None, responder=None, worker=True):
     @asynccontextmanager
     async def lifespan(app):
         nonlocal store
-        store = Board(path or os.getenv("BOARD_DB") or "outputs/community/board.sqlite3", prompt["personas"])
+        remote = path is None and bool(os.getenv("VERCEL") or os.getenv("DATABASE_URL") or os.getenv("POSTGRES_URL"))
+        if remote:
+            from .board.postgres import deployed_board
+            store = deployed_board()
+        else:
+            store = Board(path or os.getenv("BOARD_DB") or "outputs/community/board.sqlite3", prompt["personas"])
         app.state.store = store
         stop.clear()
         thread = threading.Thread(target=run, daemon=True)
-        if worker:
+        if worker and not remote:
             thread.start()
         yield
         stop.set()
         wake.set()
-        if worker:
+        if worker and not remote:
             thread.join()
 
     api = FastAPI(title="데드 커뮤니티", lifespan=lifespan)
