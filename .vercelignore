@@ -1,0 +1,14 @@
+.env
+.env.*
+.venv
+.git
+outputs
+tests
+docs
+presentation
+research/experiments
+research/training
+research/evaluation/dev
+data/datasets/finance-legal-mrc/*candidates.jsonl
+.pytest_cache
+**/__pycache__
