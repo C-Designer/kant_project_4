@@ -17,8 +17,10 @@
 
 ## 문서
 
+[문서 색인 · 주제별 원본과 수정 위치](docs/README.md)
+
 - [과제 분석](docs/01-assignment-brief.md): 필수 과제, 진행 순서, 제출물, 평가표
-- [의사결정 기록](docs/02-decisions.md): 확정한 것과 아직 정할 것
+- [ADR 작성 안내](docs/adr/README.md) · [기존 결정 이력](docs/02-decisions.md)
 - [작업 규칙](docs/03-working-agreement.md): 저장소 구조, 공용·개인 영역, 병렬 작업 흐름
 - [금융·법률 절차 RAG 실험](docs/04-finance-legal-rag.md)
 - [실험 규칙과 현황](research/experiments/README.md)
@@ -75,6 +77,8 @@ uv run --group data-prep uvicorn src.dead_community.app:app --host 127.0.0.1 --p
 브라우저에서 [로컬 게시판](http://127.0.0.1:8764)을 엽니다. SQLite 기본 경로는 `outputs/community/board.sqlite3`이며 `BOARD_DB`로 바꿀 수 있습니다. 이 로컬 구성은 앱 프로세스와 생성 작업자를 하나씩 사용합니다. 작성 후 답글이 순차적으로 나타납니다. 생성 실패 시 작성한 브라우저에서 실패한 답글을 재시도할 수 있습니다. RAG 호출과 추적에는 글 본문·대화·검색 지문을 사용합니다. 팀 Langfuse 키와 호스트를 설정하면 검색 및 생성 span을 기록합니다.
 
 ### 커뮤니티 탐색
+
+[서비스 기능 명세 목록](docs/features/README.md)
 
 - 헤더 하단의 전체/인기 탭과 다중 해시태그 필터로 탐색합니다. 여러 태그를 선택하면 하나라도 포함한 글을 표시하며 검색·정렬·페이지 이동에도 선택을 유지합니다. AI 답글 안내·이용 안내는 푸터에 있으며 모바일 하단에는 홈·검색·글쓰기를 제공합니다.
 - 제목·본문 검색, 주제 필터, 최신순·댓글순·공감+댓글순 정렬을 지원합니다. 인기 글은 공감 2개 또는 이용자 댓글 2개 이상인 글만 표시하며, AI 댓글은 인기 점수에서 제외합니다. 최근 작성순·활동순을 구분하고 서버에서 20개씩 검색·페이지 처리합니다.
