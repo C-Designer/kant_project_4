@@ -31,7 +31,7 @@
 
 ## 2. 데이터와 분할
 
-검색 지문 2,933개를 사용합니다. 문서 단위 분할은 학습 5,517문항, 개발 315문항, 최종 498문항입니다. [BM25 기준선과 실행 방법](research/evaluation/dev/README.md) [연구 데이터와 사용법](data/datasets/finance-legal-mrc/README.md)
+검색 지문 2,933개를 사용합니다. 문서 단위 분할은 학습 5,517문항, 개발 315문항, 최종 평가 후보 498문항입니다. 최종 평가 100문항에는 두 모델 모두 **입력 최대 3,840토큰(채팅 템플릿 포함), 출력 최대 256토큰**을 사용합니다. 문항마다 한 번 검색한 동일 지문으로 기본 모델과 SFT 모델이 각각 100개씩 총 200개 답변을 생성하며, 최소 20문항에서 두 답변을 원문과 직접 대조합니다. [100문항 선정 규칙과 분포](research/evaluation/final/README.md) [BM25 기준선과 실행 방법](research/evaluation/dev/README.md) [연구 데이터와 사용법](data/datasets/finance-legal-mrc/README.md)
 
 현재 데이터셋은 금융·법률 절차 질의응답용 `shchoice/finance-legal-mrc`의 `span_extraction_how`입니다. [데이터 구성과 분할 기준](data/README.md)
 
@@ -39,7 +39,7 @@
 
 첫 SFT는 학습 문서 128개에서 한 문항씩 뽑아 Qwen3-14B에 4비트 QLoRA를 적용하도록 구성했다. [모델 버전·학습 설정·Colab 실행법](research/training/README.md)
 
-첫 학습 표본에서 [근거와 선호 이유를 포함한 답변 쌍 3개](data/preference_pairs/pairs.jsonl)를 작성했다. 첫 학습 실행과 완료 로그 기록이 남았다.
+첫 학습 표본에서 [근거와 선호 이유를 포함한 답변 쌍 3개](data/preference_pairs/pairs.jsonl)를 작성했다. 팀원들은 각자 다른 방법론을 조사해 후속 SFT를 진행 중이다. 현재 배포된 `team02-sft`도 후보에 포함하며, 같은 개발 315문항에서 비교한 뒤 시연 모델을 정한다. [실험 현황](research/experiments/README.md) · [최종 평가 입력 예산](research/evaluation/final/README.md#공통-입력-예산)
 
 ## 4. 학습 모델과 복원 기록
 

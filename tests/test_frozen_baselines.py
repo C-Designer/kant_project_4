@@ -12,7 +12,20 @@ def test_documents_and_passages_are_disjoint_and_candidates_are_accounted_for():
     ids = {k: {r["question_id"] for r in rows} for k, rows in parts.items()}
     assert ids["train"].isdisjoint(ids["dev"])
     assert ids["train"] | ids["dev"] == train
-    assert ids["final"] == test
+    from research.evaluation.questions import evaluation_questions
+    from scripts.select_final import select_final
+
+    pool = read_rows(Path("data/splits/final_candidates.jsonl"))
+    assert len(pool) == len(test) == 498
+    assert {r["question_id"] for r in pool} == test
+    assert train.isdisjoint(test)
+    assert check({**parts, "final": pool}) == ([], [])
+    assert [len(parts[k]) for k in ("train", "dev", "final")] == [5517, 315, 100]
+    topics = {r["id"]: r["topics"] for r in read_rows(DATA / "test_candidates.jsonl")}
+    assert select_final(list(reversed(pool)), topics) == parts["final"]
+    assert len({r["doc_id"] for r in parts["final"]}) == 67
+    assert set.union(*(set(topics[q]) for q in ids["final"])) == {"국회", "입법", "선거", "정당"}
+    assert [q["id"] for q in evaluation_questions("final")] == [r["question_id"] for r in parts["final"]]
     sample = read_rows(Path("research/training/first-sft-ids.jsonl"))
     doc = {r["question_id"]: r["doc_id"] for r in parts["train"]}
     assert len({doc[r["id"]] for r in sample}) == len(sample) == 128

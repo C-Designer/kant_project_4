@@ -27,7 +27,7 @@
 uvx --from huggingface-hub hf download shchoice/finance-legal-mrc --repo-type dataset --revision 862644c8087f7a1971801df84cebb1144a422ac7 --local-dir data/raw/finance-legal-mrc span_extraction_how/train-00000-of-00001.parquet span_extraction_how/test-00000-of-00001.parquet
 ```
 
-정제 산출물은 `data/processed/finance-legal-mrc/`에 둔다. 지문별 검색 레코드에는 문서 제목·지문 ID·본문을, 문항별 평가 레코드에는 원본 split·행 번호·질문·기대 답·근거 지문 ID를 기록한다. 동결한 분할은 학습 5,517문항, 개발 315문항, 최종 498문항이다. [공용 분할 목록](splits/)
+정제 산출물은 `data/processed/finance-legal-mrc/`에 둔다. 지문별 검색 레코드에는 문서 제목·지문 ID·본문을, 문항별 평가 레코드에는 원본 split·행 번호·질문·기대 답·근거 지문 ID를 기록한다. 동결한 분할은 학습 5,517문항, 개발 315문항, 최종 평가 후보 498문항이다. 후보 목록은 `final_candidates.jsonl`에 보존하고, 실제 평가에는 `final.jsonl`의 100문항을 사용한다. [공용 분할 목록](splits/)
 
 ## 분할 목록 형식
 
