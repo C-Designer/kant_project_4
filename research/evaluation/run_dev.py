@@ -44,8 +44,14 @@ def chunks(text, tokenizer):
         start = end
 
 
+def input_budget(split):
+    config = yaml.safe_load(Path("config/generation.yaml").read_text())
+    section = {"dev": "context", "final": "final_context"}[split]
+    return config[section]["max_input_tokens"]
+
+
 class Inputs:
-    def __init__(self):
+    def __init__(self, split="dev"):
         directory = Path("outputs/qwen-tokenizer")
         for file, expected in {
             "tokenizer.json": "aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4",
@@ -57,7 +63,7 @@ class Inputs:
         template = json.loads((directory / "tokenizer_config.json").read_text())["chat_template"]
         self.chat = ImmutableSandboxedEnvironment(trim_blocks=True, lstrip_blocks=True).from_string(template)
         self.prompt = yaml.safe_load(Path("prompts/qa.yaml").read_text())
-        self.cap = yaml.safe_load(Path("config/generation.yaml").read_text())["context"]["max_input_tokens"]
+        self.cap = input_budget(split)
 
     def messages(self, question, context):
         return [{"role": "system", "content": self.prompt["system"]},
@@ -101,7 +107,7 @@ def main():
     parser.add_argument("--split", choices=("dev", "final"), default="dev")
     split = parser.parse_args().split
     out = OUT if split == "dev" else FINAL_OUT
-    inputs = Inputs()
+    inputs = Inputs(split)
     docs = read_rows(DATA / "corpus.jsonl")
     by_id = {d["context_id"]: d for d in docs}
     index_rows = [(d["context_id"], d["doc_title"], t)

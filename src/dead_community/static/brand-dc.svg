@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 88 55" width="88" height="55" fill="#171717">
+  <title>dc — KANT Community</title>
+  <g transform="translate(9.7 0) skewX(-10)">
+    <path fill-rule="evenodd" d="M31 0H39V55H19C7 55 0 47 0 35.5S7 16 19 16H31ZM31 24H19C12 24 8 28 8 35.5S12 47 19 47H31Z"/>
+    <path d="M80 16H65C53 16 46 24 46 35.5S53 55 65 55H80V47H65C58 47 54 43 54 35.5S58 24 65 24H80Z"/>
+  </g>
+</svg>

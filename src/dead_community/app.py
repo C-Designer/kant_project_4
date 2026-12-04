@@ -9,10 +9,11 @@ import time
 from collections import deque
 from contextlib import asynccontextmanager
 from pathlib import Path
+from typing import Literal
 
 import yaml
 from dotenv import load_dotenv
-from fastapi import FastAPI, Request
+from fastapi import FastAPI, Query, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
@@ -28,6 +29,13 @@ class Password(BaseModel):
 
 
 class Comment(Password):
+    @field_validator("password")
+    @classmethod
+    def nonblank_password(cls, value):
+        if not value.strip():
+            raise ValueError("삭제 비밀번호를 입력해 주세요.")
+        return value
+
     name: str = Field(min_length=1, max_length=40)
     body: str = Field(min_length=1, max_length=4000)
     parent: int | None = Field(default=None, gt=0)
@@ -38,7 +46,26 @@ class Comment(Password):
         return value.strip() if isinstance(value, str) else value
 
 
+class Reaction(BaseModel):
+    active: bool
+
+
+class ReadNotifications(BaseModel):
+    last_id: int = Field(ge=0)
+
+
+Topic = Literal["assembly", "law", "election", "party", "free"]
+
+
 class Post(Comment):
+    tags: list[Topic] | None = Field(default=None, max_length=5)
+
+    @field_validator("tags")
+    @classmethod
+    def unique_tags(cls, value):
+        return list(dict.fromkeys(value)) if value is not None else None
+
+    category: Literal["assembly", "law", "election", "party", "free"] = "free"
     title: str = Field(min_length=1, max_length=120)
 
     @field_validator("title", mode="before")
@@ -80,16 +107,21 @@ def create_app(path=None, responder=None, worker=True):
     @asynccontextmanager
     async def lifespan(app):
         nonlocal store
-        store = Board(path or os.getenv("BOARD_DB") or "outputs/community/board.sqlite3", prompt["personas"])
+        remote = path is None and bool(os.getenv("VERCEL") or os.getenv("DATABASE_URL") or os.getenv("POSTGRES_URL"))
+        if remote:
+            from .board.postgres import deployed_board
+            store = deployed_board()
+        else:
+            store = Board(path or os.getenv("BOARD_DB") or "outputs/community/board.sqlite3", prompt["personas"])
         app.state.store = store
         stop.clear()
         thread = threading.Thread(target=run, daemon=True)
-        if worker:
+        if worker and not remote:
             thread.start()
         yield
         stop.set()
         wake.set()
-        if worker:
+        if worker and not remote:
             thread.join()
 
     api = FastAPI(title="데드 커뮤니티", lifespan=lifespan)
@@ -107,7 +139,7 @@ def create_app(path=None, responder=None, worker=True):
         except ValueError:
             ip = None
         request.state.prefix = ".".join(str(ip).split(".")[:2]) if ip and ip.version == 4 else None
-        if request.method in ("POST", "DELETE"):
+        if request.method in ("POST", "DELETE", "PUT"):
             now = time.monotonic()
             key = (hashlib.sha256(host.encode()).digest(), request.method)
             for old in [k for k, v in limits.items() if v[-1] <= now - 60]:
@@ -132,6 +164,50 @@ def create_app(path=None, responder=None, worker=True):
     async def invalid(request, exc):
         return JSONResponse({"detail": "필수 입력과 글자 수를 확인해 주세요."}, status_code=422)
 
+    @api.get("/api/community")
+    def community():
+        return {"ai_configured": bool(os.getenv("HF_ENDPOINT_URL") and os.getenv("HF_TOKEN")),
+                "personas": [{"id": key, "nickname": value["nickname"], "description": value.get("description", "")}
+                             for key, value in prompt["personas"].items()]}
+
+    @api.put("/api/posts/{post}/reactions/{kind}")
+    def reaction(post: int, kind: Literal["like"], data: Reaction, request: Request):
+        return store.react(post, request.state.viewer, kind, data.active)
+
+    @api.get("/api/activity")
+    def activity(request: Request):
+        return store.activity(request.state.viewer)
+
+    @api.get("/api/feed")
+    def feed(request: Request,
+             q: str = Query("", max_length=100),
+             tag: list[Topic] = Query(default=[], max_length=5),
+             category: Literal["assembly", "law", "election", "party", "free", ""] = "",
+             view: Literal["all", "popular", "activity"] = "all",
+             sort: Literal["latest", "comments", "popular", "active"] = "latest",
+             page: int = Query(1, ge=1, le=100000),
+             page_size: int = Query(20, ge=1, le=50)):
+        return store.feed(request.state.viewer, q=q.strip(), category=category or None, tags=tag, view=view,
+                          sort=sort, page=page, page_size=page_size)
+
+    @api.get("/api/overview")
+    def overview(request: Request):
+        return store.overview(request.state.viewer)
+
+    @api.get("/api/notifications")
+    def notifications(request: Request):
+        return store.notifications(request.state.viewer)
+
+    @api.post("/api/notifications/read")
+    def read_notifications(data: ReadNotifications, request: Request):
+        store.read_notifications(request.state.viewer, data.last_id)
+        return {"read": True}
+
+    @api.post("/api/notifications/{entry}/read")
+    def read_notification(entry: int, request: Request):
+        store.read_notification(request.state.viewer, entry)
+        return {"read": True}
+
     @api.get("/api/posts")
     def posts(request: Request):
         return store.listing(request.state.viewer)
@@ -143,7 +219,7 @@ def create_app(path=None, responder=None, worker=True):
     @api.post("/api/posts", status_code=201)
     def new_post(data: Post, request: Request):
         ident = store.create(title=data.title, name=data.name, body=data.body, password=data.password,
-                             owner=request.state.viewer, prefix=request.state.prefix)
+                             owner=request.state.viewer, prefix=request.state.prefix, category=data.category, tags=data.tags)
         wake.set()
         return {"id": ident}
 
@@ -167,6 +243,9 @@ def create_app(path=None, responder=None, worker=True):
 
     @api.get("/")
     @api.get("/write")
+    @api.get("/members")
+    @api.get("/notifications")
+    @api.get("/guide")
     @api.get("/posts/{post}")
     def page():
         return FileResponse(STATIC / "index.html", headers={"Cache-Control": "no-cache"})

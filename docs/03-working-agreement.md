@@ -26,11 +26,13 @@ docs/, presentation/       설계 문서와 발표 자료
 
 | 영역 | 경로 | 바꾸는 방법 |
 | --- | --- | --- |
-| 공용 | `data/splits/`, `data/preference_pairs/`, `config/`, `prompts/`, `src/`, `scripts/`, `research/evaluation/`, `research/training/`, `README.md`, `docs/` | 브랜치를 만들어 PR, 1명 승인 뒤 병합 |
-| 개인 | `research/experiments/<본인>/` | main에 바로 푸시 |
-| 누구나 | `research/experiments/README.md`의 실험 현황표 | main에 바로 푸시 |
+| 공용 | `data/splits/`, `data/preference_pairs/`, `config/`, `prompts/`, `src/`, `scripts/`, `research/evaluation/`, `research/training/`, `README.md`, `docs/` | 브랜치를 만들어 PR로 병합. 팀원 리뷰는 선택 사항 |
+| 개인 | `research/experiments/<본인>/` | 브랜치에서 PR로 병합 |
+| 누구나 | `research/experiments/README.md`의 실험 현황표 | 브랜치에서 PR로 병합 |
 
-GitHub에서 강제하지는 않고 약속으로 지킵니다. `.github/CODEOWNERS`가 PR 검토자를 자동으로 지정합니다.
+[12월 3일 팀 공지](https://2026kant.slack.com/archives/C0CLHMV4WFL/p1796229312510109)에 따라 개인 실험도 PR로 병합합니다.
+
+`.github/CODEOWNERS`가 담당자에게 리뷰를 요청합니다. PR 작성자는 승인 대기 없이 병합할 수 있습니다.
 
 ## 동결 시점
 
@@ -47,7 +49,7 @@ GitHub에서 강제하지는 않고 약속으로 지킵니다. `.github/CODEOWNE
 1. **함께 (11/27~11/30)**: 주제와 질문 범위 결정 → 데이터 정제 → 문서 단위 분할 → `check_splits.py` 통과 → 판정 기준 2개 이상 → 분할 동결.
 2. **함께**: 기본 모델로 개발 문항 전체 답변 기록 (`research/evaluation/dev/`). 모든 실험의 비교 기준이 된다.
 3. **각자 (12/1~12/4)**: `research/experiments/<이름>/`에서 서로 다른 설정으로 SFT. 시작 전에 실험 현황표에 한 줄을 올린다. 끝나면 개발 문항 전체 답변을 남긴다.
-4. **병행**: 서비스(FastAPI + BM25 + Langfuse)를 기본 모델로 먼저 연결한다 (STEP 2). 담당자는 [02-decisions.md](02-decisions.md)에 적는다.
+4. **병행**: 서비스(FastAPI + BM25 + Langfuse)를 기본 모델로 먼저 연결한다 (STEP 2). 담당자는 이 작업 규칙에 기록한다.
 5. **함께 (12/7)**: 개발 문항 비교로 시연 버전 선택 → 선호쌍 3쌍 정리 → Hub 제출과 새 Colab 복원 → 튜터에게 배포 요청.
 6. **함께 (12/8~12/10)**: 프롬프트·생성 설정 동결 → 최종 문항 전체 실행 → 20문항 이상 나눠서 직접 대조 → README와 발표자료.
 

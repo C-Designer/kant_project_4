@@ -1,6 +1,6 @@
 # experiments
 
-각자 SFT 실험을 돌리는 개인 영역입니다. 자기 폴더는 PR 없이 main에 바로 푸시합니다. 다른 사람 폴더는 읽기만 합니다.
+각자 SFT 실험을 돌리는 개인 영역입니다. 자기 폴더의 변경도 [작업 규칙](../../docs/03-working-agreement.md#공용과-개인)에 따라 PR로 병합합니다. 다른 사람 폴더는 읽기만 합니다.
 
 | 폴더 | 담당 | GitHub |
 | --- | --- | --- |
@@ -13,12 +13,15 @@
 
 ```
 research/experiments/<이름>/<YYMMDD>-<짧은-설명>/     예: research/experiments/wonho/261201-r16-lr2e4/
+├── design.md          실행 전 가설·판정 조건과 비교 대상을 기록한다
 ├── README.md          _template/README.md 를 복사해 채운다
 ├── config.yaml        _template/config.yaml 을 복사해 채운다
 ├── train.ipynb        Colab 학습 노트북 (출력에 토큰이 남지 않게 한다)
 ├── train_log.txt      스텝·손실 로그
 └── dev_answers.jsonl  공용 개발 문항 전체에 대한 답변
 ```
+
+새 실험은 [설계 양식](_template/design.md), [실행 설정](_template/config.yaml), [결과 양식](_template/README.md)을 같은 폴더에 복사합니다. 실행 전에 설계와 계획 설정을 커밋하고 결과에 그 SHA를 남깁니다. 기존 실험은 옮기거나 소급 작성할 필요가 없습니다. [결과 작성 예시](../evaluation/dev/team02-sft.md)
 
 폴더 이름(`<이름>/<YYMMDD>-<짧은-설명>`)이 실험 ID입니다. 같은 ID를 세 곳에 씁니다.
 
@@ -36,8 +39,11 @@ research/experiments/<이름>/<YYMMDD>-<짧은-설명>/     예: research/experi
 
 ## 실험 현황
 
-시작할 때 한 줄을 추가하고, 끝나면 결과를 채웁니다. (이 표는 누구나 바로 고칩니다.)
+12월 4일 팀 공유 기준으로 팀원들은 각자 다른 방법론으로 후속 SFT를 진행 중이다. 아래 수치는 결과가 기록된 모델만 포함한다. 각 담당자는 실험 ID, 방법론, 설정과 어댑터 리비전을 등록하고 동일한 지정 원문·QA 프롬프트·생성 설정으로 개발 315문항 결과를 남긴다. 팀은 첫 SFT와 후속 후보들의 정확성·입력 근거·동시 통과 수 및 악화 사례를 대조한 뒤 선택 이유와 시연 모델의 SHA를 기록한다. 최종 100문항은 후보 선택에 쓰지 않는다.
 
-| 실험 ID | 바꾼 것 | 상태 | 개발 문항 적합 수 | Hub 커밋 |
+시작할 때 한 줄을 추가하고, 끝나면 결과를 채웁니다. (누구나 PR로 갱신합니다.)
+
+| 실험 ID 또는 모델명 | 바꾼 것 | 판정 상태 | dev 동시 통과 (지정 원문) | Hub 커밋 |
 | --- | --- | --- | --- | --- |
-| (기본 모델) `qwen3-14b-base` | 없음 | 예정 | /D | 해당 없음 |
+| `qwen3-14b-base` | 수업 기본 모델 | 팀 확정 | 270/315 | 해당 없음 |
+| [`team02-sft`](../evaluation/dev/team02-sft.md) | 128문항 QLoRA | Codex 1차 판정 | 278/315 | `6b50826ce61b` |
