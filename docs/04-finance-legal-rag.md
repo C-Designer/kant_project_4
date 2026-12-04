@@ -10,3 +10,5 @@
 - **팀 결정 사항** — 후속 실험에서 비교할 전처리 후보와 통과 기준을 정한다.
 
 공용 분할을 동결하고 개발 세트의 첫 BM25 측정을 마쳤다. [개발 기준선과 실행법](../research/evaluation/dev/README.md) · [Colab 첫 SFT 설정](../research/training/README.md)
+
+개인별 Vanilla RAG·Table RAG 구성은 [공통 평가 기준](rag-experiment-protocol.md)과 [실험 템플릿](../research/experiments/_rag_template/README.md)을 따른다.

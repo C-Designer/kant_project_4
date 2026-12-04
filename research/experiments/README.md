@@ -1,6 +1,6 @@
 # experiments
 
-각자 SFT 실험을 돌리는 개인 영역입니다. 자기 폴더의 변경도 [작업 규칙](../../docs/03-working-agreement.md#공용과-개인)에 따라 PR로 병합합니다. 다른 사람 폴더는 읽기만 합니다.
+각자 SFT와 RAG 실험을 돌리는 개인 영역입니다. 자기 폴더의 변경도 [작업 규칙](../../docs/03-working-agreement.md#공용과-개인)에 따라 PR로 병합합니다. 다른 사람 폴더는 읽기만 합니다.
 
 | 폴더 | 담당 | GitHub |
 | --- | --- | --- |
@@ -9,7 +9,17 @@
 | `wonho/` | 유원호 | @ho-yu |
 | `jeongro/` | 이정로 | @jeongrolee-tech |
 
-## 실험 하나 = 폴더 하나
+## RAG 실험
+
+[독립 실행 템플릿](./_rag_template/README.md)을 개인 폴더에 복사하고 [공통 평가 기준](../../docs/rag-experiment-protocol.md)에 따라 개발 315문항 결과를 제출한다.
+
+시작할 때 개인 실험 폴더 링크와 조건을 등록하고 완료 후 결과를 추가한다.
+
+| 담당 / 실험 폴더 | 방식 · 자료 범위 | 상태 | Hit@5 /315 | 입력 Hit /315 | 결과 링크 |
+| --- | --- | --- | ---: | ---: | --- |
+| 팀 기준선 | BM25 · 공용 말뭉치 | 완료 | 282 | 282 | [개발 평가](../evaluation/dev/README.md) |
+
+## SFT 실험 하나 = 폴더 하나
 
 ```
 research/experiments/<이름>/<YYMMDD>-<짧은-설명>/     예: research/experiments/wonho/261201-r16-lr2e4/
