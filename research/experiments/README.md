@@ -47,3 +47,4 @@ research/experiments/<이름>/<YYMMDD>-<짧은-설명>/     예: research/experi
 | --- | --- | --- | --- | --- |
 | `qwen3-14b-base` | 수업 기본 모델 | 팀 확정 | 270/315 | 해당 없음 |
 | [`team02-sft`](../evaluation/dev/team02-sft.md) | 128문항 QLoRA | Codex 1차 판정 | 278/315 | `6b50826ce61b` |
+| [`yongseok/261204-rft`](yongseok/261204-rft/research-spec.md) | RFT: 공용 1,658문항의 정답을 필터를 통과한 기본 모델 답으로 교체 | 준비 중 | | |
