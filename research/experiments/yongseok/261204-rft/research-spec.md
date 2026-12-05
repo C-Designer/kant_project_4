@@ -90,7 +90,7 @@
 
 | 항목 | 기록 |
 | --- | --- |
-| 코드 | `research/experiments/yongseok/261204-rft/`: `build_inputs.py` → `sample_candidates.py` → `build_train.py` → `train_rft.py`(Colab은 `train_rft_colab.ipynb`). 커밋 <SHA>. 실행 명령은 7절 |
+| 코드 | `research/experiments/yongseok/261204-rft/`: `build_inputs.py` → `sample_candidates.py` → `build_train.py` → `train_rft.py`(Colab은 `train_rft_colab.ipynb`). 커밋 `8a48b283d30fc85eacc54d42476a5b0ad1592a93`. 실행 명령은 7절 |
 | train | 만든 문항 1,658/1,658(후보 통과 1,193 · 기존 정답 465, `train-summary.json`의 `train_from_candidates`·`train_from_reference`) · `outputs/rft/train.jsonl` · sha256 `6ef14350ff063a2108a08e72bbf42345ac53de2a1470a7860ca9239c739d4525` · 후보 sha256 `ee5a7ec1b51388b5d36a464070198abfc2ecc100408796962ae4ab48a4d7ef9a` · 후보 답 중앙값 106자 · 답 최대 205토큰 · 입력 토큰 평균 543 · 최대 1,472(`build_inputs`, 2026-12-05) |
 | 만들 수 없는 문항 | 입력 한도 초과 0(`build_inputs`). 후보 4개가 모두 떨어진 문항은 빼지 않고 기존 정답 구절로 학습한다(개수는 위 train 행). 길이 초과 0개만 학습에서 빼고 `outputs/rft/dropped.jsonl`에 이유와 함께 남긴다 |
 | dev / test 시험지 | 정답 지문만 넣는다(`community_inputs` 기본 시험지). dev `dev-gold.jsonl` sha256 `77160923753eb5b82a94fa2abfb4b30916a63de1aff3ddf482de69a9a5c7d4db` · 입력 최대 1,843. test `final-gold.jsonl` sha256 `4f21d9356740a3a19804e6a194bf66ca68d55ccd36d4870b957f20dda68e7de5` · 입력 최대 2,124 |
