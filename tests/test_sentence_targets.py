@@ -227,6 +227,24 @@ def test_unscored_persona_answer_is_answer_text_without_citation():
     )
 
 
+def test_answer_text_found_twice_in_context_falls_back_because_location_is_unknown():
+    context = "여당은 등록을 요구한다. 야당은 등록을 거부한다."
+    persona_row = {"persona": "lurker", "scored": True}
+
+    answer_parts = builder.build_answer(context, "등록을", persona_row)
+
+    assert answer_parts["answer"] == "등록을 [S1]"
+    assert answer_parts["fallback_reason"] == "ambiguous_location"
+
+
+def test_leading_hollow_bullet_is_removed_from_sentence():
+    cleaned_sentence, _ = builder.clean_answer_sentence(
+        "⚬ 2016년에 정당법이 개정되었다.", "정당법"
+    )
+
+    assert cleaned_sentence == "2016년에 정당법이 개정되었다."
+
+
 def test_answer_text_missing_from_context_falls_back_with_citation():
     persona_row = {"persona": "lurker", "scored": True}
 

@@ -39,7 +39,7 @@ LAUGH_BLOCKING_WORDS = (
 
 # 정답 문장 다듬기 규칙 (사용자 승인 + train 전수 점검에서 더한 글머리 기호)
 LEADING_LIST_MARKER = re.compile(
-    r"^(?:[□■◦○●·\-–*◇◆▶▷※ㅇㅁ∙•‧◎]|[①-⑳]|\(\d{1,2}\)|\d{1,2}\)|[가-하]\.|\([가-하]\))\s*"
+    r"^(?:[□■◦○●·\-–*◇◆▶▷※ㅇㅁ∙•‧◎⚬◼ㆍ∘→]|[①-⑳❶-❿➀-➓]|\(\d{1,2}\)|\d{1,2}\)|[가-하]\.|\([가-하]\))\s*"
 )
 LEADING_CONNECTIVES = (
     "예를 들면", "예를 들어", "요컨대", "그리고", "그러나", "따라서", "일례로",
@@ -47,7 +47,7 @@ LEADING_CONNECTIVES = (
 )  # fmt: skip
 REFERRING_STARTS = (
     "앞에서", "이 중", "이중", "이를", "이에", "이러한", "이와", "이는", "양자",
-    "그 중", "위와", "동 ",
+    "그 중", "위와", "동 ", "이처럼", "이렇게", "그 결과", "그 후", "이후", "앞서",
 )  # fmt: skip
 # 받침 없는 글자 + '다' 중 용언인 낱말. 나머지(제도다·결과다)는 명사 + 서술격 조사로 본다
 # shortcut: train 1,244문항에 나온 낱말만 넣었다. 데이터가 바뀌면 summary의 kept_endings를 다시 본다
@@ -154,6 +154,9 @@ def build_question_row(
 def build_answer(context: str, answer_text: str, persona_row: dict) -> dict:
     if not persona_row["scored"]:
         return _build_fallback_answer(answer_text, "unscored_persona", NO_CITATION)
+    # 데이터에 정답 위치가 없어서, 조각이 여러 번 나오면 어느 문장이 정답인지 알 수 없다
+    if context.count(answer_text) > 1:
+        return _build_fallback_answer(answer_text, "ambiguous_location", CITATION)
     raw_sentence = find_answer_sentence(context, answer_text)
     sentence, reason = clean_answer_sentence(raw_sentence, answer_text)
     if sentence is None:
