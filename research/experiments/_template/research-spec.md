@@ -77,7 +77,7 @@
 | 채점 | 정확성 + 입력 근거(`docs/evaluation/first-sft-adoption.md`). 주지표는 두 기준 동시 통과 수. 빈 답은 입력 근거 미충족이고, 답을 하지 않은 답글(감상·되묻기만)은 '해당 없음'으로 빼지 않고 정확성 X로 센다. 공통 20문항 합의, 개선·유지·악화, 오답 원인 3종(`docs/01-assignment-brief.md`)은 팀 기존 방식 그대로 세 명이 같게 적용한다 |
 | 채점 대상 | 돌아와줘_전항록(`dry_joker`)·철민_gang(`claim_checker`)은 일부러 틀리게 만든 페르소나다. 이 둘에 배정된 문항은 답은 생성하되 정확성·입력 근거는 채점하지 않는다. 채점 대상은 dev 237 · test 75문항이다 |
 | 말투 | 배정 페르소나의 말투를 따랐는지 전체 문항(dev 315 · test 100)에 O/X를 따로 단다. 주지표에 넣지 않는다. 댓글 맥락은 부모·주변 댓글이 없는 입력이라 쓰지 않는다(`docs/06-community-evaluation.md`) |
-| 정답 loss | 방법마다 dev 문항을 자기 방식으로 바꾼 파일(줄마다 `id`·`messages`·`answer`, messages는 system·user만)을 만들고 sha256을 적는다. dev 315문항을 모두 넣고, 자기 방식으로 만들 수 없는 문항은 원래 `answer_text`로 채운다. 모델 4개가 이 파일의 정답을 얼마나 잘 맞히는지 `python -m research.evaluation.evaluation loss`로 잰다. 정답 토큰만 평균하고 끝 토큰은 뺀다. test는 loss를 재지 않는다 |
+| 정답 loss | 방법마다 dev 문항을 자기 방식으로 바꾼 파일(줄마다 `id`·`messages`·`answer`, messages는 system·user만)을 만들고 sha256을 적는다. dev 315문항을 모두 넣고, 자기 방식으로 만들 수 없는 문항은 원래 `answer_text`로 채운다. 모델 4개가 이 파일의 정답을 얼마나 잘 맞히는지 `python -m research.evaluation.evaluation loss`로 잰다. 전항록·철민 78문항은 빼고 채점 대상 237문항으로 재며, 정답 토큰만 평균하고 끝 토큰은 뺀다. test는 loss를 재지 않는다 |
 
 **다르게 쓴 값**
 
