@@ -84,7 +84,10 @@ SHARED_RUN_KEYS = (
 )
 MANIFEST_KEYS = (*SHARED_RUN_KEYS, "model", "adapter", "adapter_sha256", "sessions")
 # 정답 loss는 학습 loss처럼 정답 토큰만 센다. 끝 토큰은 버전마다 달라서(<|im_end|>·<|endoftext|>) 뺀다.
-LOSS_TARGET = "정답 토큰만(끝 토큰 제외). 입력은 기본 모델 채팅 템플릿·thinking 꺼짐"
+LOSS_TARGET = (
+    "채점 대상 문항(dry_joker·claim_checker 제외)의 정답 토큰만(끝 토큰 제외). "
+    "입력은 기본 모델 채팅 템플릿·thinking 꺼짐"
+)
 LOSS_ROLES = ("system", "user")
 
 
@@ -207,8 +210,10 @@ def measure_answer_loss(
     if output_path.exists():
         raise EvaluationError(f"{output_path}가 이미 있다. 다른 --output 경로를 쓴다")
     loss_rows = load_loss_sheet(split, loss_sheet_path, loss_sheet_sha256)
+    # dry_joker·claim_checker는 일부러 틀리게 답하는 페르소나라 loss에서 뺀다
+    scored_loss_rows = _choose_scored_loss_rows(split, loss_rows)
     # 14B를 올리기 전에 입력·정답 길이부터 본다
-    loss_inputs = _to_loss_inputs(_load_tokenizer(), loss_rows)
+    loss_inputs = _to_loss_inputs(_load_tokenizer(), scored_loss_rows)
     loss_conditions = _build_loss_conditions(
         split, loss_sheet_sha256, model_name, adapter_path
     )
@@ -1272,6 +1277,18 @@ def _check_loss_rows(split: str, loss_rows: list[dict]) -> None:
         )
 
 
+# 배정표에서 채점 대상인 문항의 줄만 고른다. 나머지 줄은 내용을 보지 않는다.
+# 예: dev 315줄에서 loss를 잴 237줄만 남길 때.
+def _choose_scored_loss_rows(split: str, loss_rows: list[dict]) -> list[dict]:
+    assignment_rows = read_rows(community_inputs.ASSIGNMENTS[split])
+    scored_ids = {
+        assignment_row["question_id"]
+        for assignment_row in assignment_rows
+        if assignment_row["scored"]
+    }
+    return [loss_row for loss_row in loss_rows if loss_row["id"] in scored_ids]
+
+
 # 정답 시트 한 줄이 id·messages(system·user, 마지막은 user)·answer를 갖췄는지 본다.
 # 예: answer가 비었거나 messages에 assistant 답이 섞였을 때.
 def _check_loss_row(loss_row: dict) -> None:
@@ -1425,7 +1442,7 @@ def _average_answer_loss(question_losses: list[dict]) -> float:
 
 
 # 결과를 화면에 찍을 한 줄로 만든다.
-# 예: "loss 0.8123 · 315문항 · 정답 20,431토큰 · loss/dev-jr-base.json"
+# 예: "loss 0.8123 · 237문항 · 정답 15,431토큰 · loss/dev-jr-base.json"
 def _summarize_loss(loss_result: dict, output_path: Path) -> str:
     return (
         f"loss {loss_result['loss']:.4f} · {loss_result['questions']}문항 · "

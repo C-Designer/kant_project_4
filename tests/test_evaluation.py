@@ -563,6 +563,25 @@ def test_loss_sheet_with_every_dev_question_passes(tmp_path):
     assert len(loss_rows) == 315
 
 
+# loss는 채점 대상 문항만 잰다. dry_joker·claim_checker 배정 문항은 뺀다.
+# 예: dev 315줄 정답 시트에서 237줄, test 100줄에서 75줄만 남길 때.
+@pytest.mark.parametrize(("split", "scored_count"), [("dev", 237), ("final", 75)])
+def test_loss_keeps_only_scored_questions(split, scored_count):
+    loss_rows = build_loss_rows(split)
+
+    scored_loss_rows = evaluation._choose_scored_loss_rows(split, loss_rows)
+
+    assignment_rows = read_rows(community_inputs.ASSIGNMENTS[split])
+    unscored_ids = {
+        assignment_row["question_id"]
+        for assignment_row in assignment_rows
+        if not assignment_row["scored"]
+    }
+    scored_loss_ids = {loss_row["id"] for loss_row in scored_loss_rows}
+    assert len(scored_loss_rows) == scored_count
+    assert not unscored_ids & scored_loss_ids
+
+
 # 정답 시트 sha256이 적어 둔 값과 다르면 멈춘다.
 # 예: 정답 시트를 고친 뒤 예전 sha256을 넘겼을 때.
 def test_loss_sheet_stops_when_sha256_differs(tmp_path):
