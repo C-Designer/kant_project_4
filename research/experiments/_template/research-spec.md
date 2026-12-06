@@ -4,7 +4,7 @@
 
 흐름: ① dev로 튜닝해 최고 설정 1개 선정 → ② dev에서 4개 모델 비교 → ③ test에서 같은 4개 모델을 한 번씩 평가 → ④ 결과를 직접 확인해 최종 모델 1개 선정
 
-평가는 dev·test 모두 서비스 지시문 `prompts/community.yaml` v5와 페르소나 8종으로 한다(2026-12-04 결정). 학습 데이터에는 이 지시문을 쓰지 않는다.
+평가는 dev·test 모두 서비스 지시문 `prompts/community.yaml` v5와 페르소나 8종으로 한다(2026-12-04 결정). 학습 데이터에도 이 지시문과 페르소나를 쓸 수 있다(2026-12-06 변경). 쓸지는 각자 방식이고 1절에 적는다.
 
 | 항목 | 내용 |
 | --- | --- |
@@ -58,7 +58,7 @@
 | LoRA | r 16 · alpha 32 · dropout 0 · q, k, v, o, gate, up, down · DoRA·rsLoRA 안 씀 |
 | 최적화 | 배치 1 × 누적 8 · 학습률 2e-4 · 1 epoch(약 207 step) · adamw_8bit · linear · warmup 0.03 · weight decay 0.01 · max grad norm 1.0 · gradient checkpointing "unsloth" · seed 42 |
 | 길이·loss | 최대 4,096토큰(입력 ≤ 3,584, 출력 ≤ 512) · 답변 토큰만 loss · packing 안 함 · 넘치면 자르지 않고 '만들 수 없는 문항'으로 분류 |
-| 학습 지시문 | 각자 방식(1절에 적는다). `community.yaml`은 학습 데이터에 쓰지 않는다 |
+| 학습 지시문 | 각자 방식(1절에 적는다). `community.yaml` v5와 페르소나를 학습 데이터에 써도 된다(2026-12-06 변경). 쓰면 버전·페르소나 배정 방식을 1절에 적는다 |
 | 저장 | 체크포인트 50 step마다 최근 3개 · loss 10 step마다 · 학습 중 평가 안 함 · 최종 어댑터는 학습이 끝난 상태(중간 체크포인트를 골라 쓰지 않음) · 폴더에 `adapter/`, `checkpoints/`, `train_log.json`, `config.json`(공통값과 방법 고유 값을 함께 적음) |
 | 공유 | 최종 선택한 실행의 `adapter/`를 다른 두 명에게 보기 권한으로 공유. Hub에는 최종 선정 모델 1개만 올린다 |
 
