@@ -14,7 +14,7 @@
 | parent / recent | target이 답하던 직계 부모와 최근 주변 댓글 최대 6개(오래된 순). 부모가 최근 창 밖에 있어도 ID로 찾아 별도로 전달한다. 원글에 단 댓글의 부모는 post로 식별할 수 있다. |
 | evidence | 실제로 포함할 지문 ID와 발췌문. 출처 표시는 입력에 남은 ID와 연결한다. |
 
-채팅 템플릿을 포함해 입력 1,792토큰, 출력 최대 256토큰을 사용한다. 넘치면 오래된 주변 댓글부터 덜어내고 target·직계 부모와 답에 필요한 근거를 우선한다. 입력 근거 판정에는 잘린 뒤 남은 본문을 쓴다. 갤러리 생성기의 최근 댓글 창과 명시적 답글 대상 구성을 참고했고, 한국어 캐릭터 지시와 예시는 팀 서비스에 맞게 새로 작성했다. [참고 구현](https://github.com/crazyman1830/dcinside-gallery-maker-on-web/blob/3432214f1e56f9c208509e36a9e73f8f5bbd586e/services/prompts/comments.ts)
+채팅 템플릿을 포함해 입력 3,584토큰, 출력 최대 512토큰을 사용한다(3인 SFT 비교 평가와 같은 값, [생성 설정](../config/generation.yaml)의 `service_context`). 넘치면 오래된 주변 댓글부터 덜어내고 target·직계 부모와 답에 필요한 근거를 우선한다. 입력 근거 판정에는 잘린 뒤 남은 본문을 쓴다. 갤러리 생성기의 최근 댓글 창과 명시적 답글 대상 구성을 참고했고, 한국어 캐릭터 지시와 예시는 팀 서비스에 맞게 새로 작성했다. [참고 구현](https://github.com/crazyman1830/dcinside-gallery-maker-on-web/blob/3432214f1e56f9c208509e36a9e73f8f5bbd586e/services/prompts/comments.ts)
 
 ## 개발 평가 범위
 

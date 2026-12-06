@@ -31,8 +31,11 @@ class ReplyModel:
     def __init__(self, prompt):
         self.prompt = prompt
         self.config = yaml.safe_load(Path("config/generation.yaml").read_text())
+        self.budget = self.config["service_context"]
         self.model = os.getenv("SERVICE_MODEL") or "qwen3-14b-base"
         self.inputs = Inputs()
+        # Same input/output budget the team's SFT comparison evaluates with (config/generation.yaml).
+        self.inputs.cap = self.budget["max_input_tokens"]
         documents = []
         for row in read_rows(DATA / "corpus.jsonl"):
             for text in chunks(row["context"], self.inputs.tokenizer):
@@ -111,10 +114,10 @@ class ReplyModel:
             messages, evidence = self.pack(role, context, docs)
             with self.observe(name="persona-reply", as_type="generation", model=self.model, input=messages) as gen:
                 response = httpx.post(url.rstrip("/") + "/v1/chat/completions",
-                    headers={"Authorization": "Bearer " + token}, timeout=60,
+                    headers={"Authorization": "Bearer " + token}, timeout=120,
                     json={"model": self.model, "messages": messages, "chat_template_kwargs": {"enable_thinking": False},
                           "temperature": self.config["temperature"], "top_p": self.config["top_p"],
-                          "seed": self.config["seed"], "max_tokens": self.config["max_new_tokens"]})
+                          "seed": self.config["seed"], "max_tokens": self.budget["max_new_tokens"]})
                 response.raise_for_status()
                 answer = response.json()["choices"][0]["message"]["content"].strip()
                 if not answer:

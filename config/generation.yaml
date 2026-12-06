@@ -15,6 +15,12 @@ context:
   top_k: 5                 # 검색해서 넣는 지문 수
   order: retrieval_rank    # 지문 순서 (검색 순위 그대로)
 
+# 운영 서비스 답글 예산. 3인 SFT 비교 평가(research/evaluation/evaluation.py)와 같은 값을 쓰고,
+# 합계 4,096토큰은 공용 기본 모델 합계 한도와 같다. tests/test_service_budget.py가 두 값이 같은지 검사한다.
+service_context:
+  max_input_tokens: 3584   # 채팅 템플릿, 지시문, 대화, 근거 지문을 모두 포함
+  max_new_tokens: 512
+
 # 최종 검색 평가 100문항 전용. 두 모델에 동일하게 적용한다.
 final_context:
   max_input_tokens: 3840
