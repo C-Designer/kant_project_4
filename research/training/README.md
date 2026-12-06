@@ -9,3 +9,7 @@ python -m research.training.train_first_sft --run-dir /content/drive/MyDrive/dea
 ```
 
 학습 뒤 실제 train loss, GPU, 완료 스텝, 어댑터 경로와 버전을 개인 실험 기록에 남긴다. 지정 원문으로 기본 모델과 비교하고, 별도 Colab에서 어댑터를 복원한 뒤 답변을 대조한다. 모델 업로드 자격증명과 수업 Endpoint 호출 토큰은 용도가 다르다.
+
+## 3인 비교 학습 문항의 페르소나 배정
+
+[community-personas.jsonl](community-personas.jsonl)은 공용 학습 1,658문항([shared-sft-ids.jsonl](shared-sft-ids.jsonl)과 같은 순서)에 community.yaml v5 페르소나를 배정한 목록이다. dev·final 배정과 같은 `research.evaluation.community_inputs.assign()`으로 만들었고, 페르소나마다 207~208문항이다. 전항록(dry_joker)·철민(claim_checker) 414문항은 `scored`가 false다. 세 방법 모두 학습 정답의 messages를 이 배정으로 만든다.
