@@ -12,7 +12,7 @@
 | 방법 | 문장 단위 정답 |
 | 실험 ID | `jeongro/261204-sentence-target-1658` (Hub 브랜치·Langfuse 태그·비교표에 같은 이름) |
 | 드라이브 폴더 | `MyDrive/dead-community/sft/member2-sentence-r1/` |
-| 설계 커밋 | 이 절을 처음 커밋한 SHA를 노트북 값을 채우는 커밋에서 적는다 |
+| 설계 커밋 | `21b3a9eb4f7431ad68151f73976a48f4fc51e343` (학습·데이터 코드도 이 커밋이고, Colab 노트북 1절 `revision`과 같다) |
 | 상태 | 데이터 (Colab 학습 전) |
 
 ## 1. 가설과 방법 (실행 전)
