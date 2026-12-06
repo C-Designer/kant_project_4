@@ -18,11 +18,9 @@
 
 ## 공통 입력 예산
 
-최종 100문항은 기본 모델과 선정된 SFT 모두 **입력 최대 3,840토큰 + 출력 최대 256토큰**으로 평가한다. 입력 길이는 시스템 지시문, 질문, 검색 지문, 채팅 템플릿까지 포함해 측정한다. 짧은 입력을 한도까지 채우지는 않는다.
+최종 100문항은 3인 SFT 비교의 모델 4개(기본 모델, RFT, 문장 단위 정답, RAFT) 모두 **입력 최대 3,584토큰 + 출력 최대 512토큰**으로 평가한다. 입력 길이는 시스템 지시문, 질문, 정답 지문, 채팅 템플릿까지 포함해 측정한다. 정답 지문만 넣으면 입력은 최대 2,124토큰이다(2026-12-04 측정). 한도를 넘으면 자르지 않고 멈춘다. 모델별로 입력을 다르게 줄이지 않는다. 값은 [평가 코드](../evaluation.py)에 직접 적혀 있고 [연구 스펙](../../experiments/_template/research-spec.md) 2절을 따른다.
 
-[생성 설정](../../../config/generation.yaml)의 `final_context.max_input_tokens`는 `--split final`의 입력 상한이고, `max_new_tokens`는 두 모델에 보내는 출력 상한이다. 개발 315문항과 현재 서비스는 입력 1,792토큰·출력 256토큰을 유지한다.
-
-[수업 공지](https://2026kant.slack.com/archives/C0BBNNCS4BG/p1796266884324189)에서 공용 기본 모델의 합계 한도 4,096토큰을 확인했다. 최종 SFT를 선정하면 평가 문항을 사용하지 않는 시험 요청으로 해당 배포 버전의 4,096토큰 지원을 확인한 뒤 본 평가를 시작한다. 지원하지 않으면 평가를 보류하고 배포 한도를 조정한다. 모델별로 입력을 다르게 줄이지 않는다.
+[생성 설정](../../../config/generation.yaml)의 입력 1,792토큰·출력 256토큰은 현재 서비스 값이고 이 평가에는 쓰지 않는다. 합계 4,096토큰은 [수업 공지](https://2026kant.slack.com/archives/C0BBNNCS4BG/p1796266884324189)의 공용 기본 모델 합계 한도와 같다.
 
 ## 재현 방법
 
@@ -32,4 +30,6 @@
 
 ## 평가 실행 경로
 
-시연 버전과 생성 설정을 동결한 뒤 `python -m research.evaluation.run_dev --split final`로 100문항을 한 번씩 검색한다. 두 모델 모두 같은 파일 `outputs/final-evaluation/retrieved.jsonl`에서 동일한 순서의 지문을 읽는다. 이후 모델별로 `python -m research.evaluation.generate_dev --split final --model <모델ID>`를 실행하면 각각 100개씩 총 200개 답변이 된다. 기존 QA 채점 기준을 적용하고 서로 다른 최소 20문항에서 두 모델의 답변을 원문과 직접 대조한다.
+검색하지 않는다. 문항마다 정답 지문 1개를 evidence에 넣고, 서비스 지시문 `prompts/community.yaml` v5와 [페르소나 배정](community-personas.jsonl)으로 입력을 만든다(`python -m research.evaluation.community_inputs --split final`). dev로 최고 설정을 고를 때까지 test는 열지 않는다.
+
+모델 4개를 각자 Colab L4에서 `python -m research.evaluation.evaluation generate --split final …`로 100문항씩 생성한다. `review-sheet`로 모델을 가린 판정 시트를 만들고 `tally`로 집계한다. 주지표는 정확성과 입력 근거([채점 기준](../../../docs/evaluation/first-sft-adoption.md))의 동시 통과 수다. 돌아와줘_전항록(`dry_joker`)·철민_gang(`claim_checker`)에 배정된 25문항은 일부러 틀리게 만든 페르소나라 정확성·입력 근거를 채점하지 않으므로 채점 대상은 75문항이다. 말투 O/X는 100문항 전체에 따로 단다.
