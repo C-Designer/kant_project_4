@@ -1,4 +1,4 @@
-"""3인 SFT 비교 평가(dev·test 공용): 답 생성 → 판정 시트 → 판정 집계.
+"""3인 SFT 비교 평가(dev·test 공용): 답 생성 → 판정 시트 → 판정 집계, 정답 loss.
 기준은 research-spec.md 2·5절이고, 명령별 사용법은 --help로 본다.
 Colab은 rank-bm25를 더 설치하고, Windows 로컬은 python -X utf8로 실행한다."""
 
@@ -83,6 +83,9 @@ SHARED_RUN_KEYS = (
     "generation",
 )
 MANIFEST_KEYS = (*SHARED_RUN_KEYS, "model", "adapter", "adapter_sha256", "sessions")
+# 정답 loss는 학습 loss처럼 정답 토큰만 센다. 끝 토큰은 버전마다 달라서(<|im_end|>·<|endoftext|>) 뺀다.
+LOSS_TARGET = "정답 토큰만(끝 토큰 제외). 입력은 기본 모델 채팅 템플릿·thinking 꺼짐"
+LOSS_ROLES = ("system", "user")
 
 
 # 시험지·답·판정 검사에 실패하면 내는 예외다.
@@ -188,7 +191,52 @@ def tally_judgments(
     return "\n\n".join(sections)
 
 
-# generate·review-sheet·tally 중 하나를 실행하고, 검사 실패는 한 줄 오류로 끝낸다.
+# 정답 시트의 정답을 모델이 얼마나 잘 맞히는지 문항마다 loss로 재어 output_path에 쓴다. 어긋나면 EvaluationError다.
+# 예: 버전마다 dev 정답 시트로 기본 모델과 팀원 어댑터 3개의 loss를 비교할 때.
+def measure_answer_loss(
+    split: str,
+    loss_sheet_path: Path,
+    loss_sheet_sha256: str,
+    model_name: str,
+    adapter_path: Path | None,
+    output_path: Path,
+) -> None:
+    _check_colab_environment()  # 정답 시트·모델을 읽기 전에 GPU·패키지부터 본다
+    import unsloth  # noqa: F401  Colab에만 있다. transformers보다 먼저 불러야 최적화된다
+
+    if output_path.exists():
+        raise EvaluationError(f"{output_path}가 이미 있다. 다른 --output 경로를 쓴다")
+    loss_rows = load_loss_sheet(split, loss_sheet_path, loss_sheet_sha256)
+    # 14B를 올리기 전에 입력·정답 길이부터 본다
+    loss_inputs = _to_loss_inputs(_load_tokenizer(), loss_rows)
+    loss_conditions = _build_loss_conditions(
+        split, loss_sheet_sha256, model_name, adapter_path
+    )
+    model = _load_model(adapter_path)
+    loss_result = _build_loss_result(
+        loss_conditions, _measure_question_losses(model, loss_inputs)
+    )
+    _write_json(output_path, loss_result)
+    print(_summarize_loss(loss_result, output_path))
+
+
+# sha256이 적어 둔 값과 같고 문항이 이 분할과 같은 정답 시트 줄을 돌려준다. 어긋나면 EvaluationError다.
+# 예: 문장 정답으로 만든 내 dev 정답 시트를 Colab에 올리기 전에 이 PC에서 점검할 때.
+def load_loss_sheet(
+    split: str, loss_sheet_path: Path, loss_sheet_sha256: str
+) -> list[dict]:
+    _check_split(split)
+    actual_sha256 = _hash_file(loss_sheet_path)
+    if actual_sha256 != loss_sheet_sha256:
+        raise EvaluationError(
+            f"{loss_sheet_path} sha256 {actual_sha256}가 적어 둔 값과 다르다"
+        )
+    loss_rows = _read_jsonl(loss_sheet_path)
+    _check_loss_rows(split, loss_rows)
+    return loss_rows
+
+
+# generate·review-sheet·tally·loss 중 하나를 실행하고, 검사 실패는 한 줄 오류로 끝낸다.
 # 예: python -m research.evaluation.evaluation tally --help
 def main() -> None:
     parser = _build_parser()
@@ -1207,6 +1255,184 @@ def _to_markdown_row(cells: tuple) -> str:
     return "| " + " | ".join(str(cell) for cell in cells) + " |"
 
 
+# ---------------------------------------------------------------- 정답 loss (Colab)
+
+
+# 정답 시트 줄마다 형식을 보고, 이 분할 문항을 빠짐·중복 없이 담았는지 본다.
+# 예: 다른 분할 문항이 섞였거나 문장으로 못 바꾼 문항을 빼 버렸을 때.
+def _check_loss_rows(split: str, loss_rows: list[dict]) -> None:
+    for loss_row in loss_rows:
+        _check_loss_row(loss_row)
+    question_ids = [question["id"] for question in _load_questions(split)]
+    loss_row_ids = [loss_row["id"] for loss_row in loss_rows]
+    if sorted(loss_row_ids) != sorted(question_ids):
+        raise EvaluationError(
+            f"정답 시트 문항이 {split} 분할 {len(question_ids)}문항과 다르다"
+            "(빠짐·중복·다른 분할)"
+        )
+
+
+# 정답 시트 한 줄이 id·messages(system·user, 마지막은 user)·answer를 갖췄는지 본다.
+# 예: answer가 비었거나 messages에 assistant 답이 섞였을 때.
+def _check_loss_row(loss_row: dict) -> None:
+    question_id = loss_row.get("id")
+    messages = loss_row.get("messages")
+    answer = loss_row.get("answer")
+    if not isinstance(question_id, str):
+        raise EvaluationError(f"정답 시트 줄에 글자 id가 없다: {loss_row!r:.80}")
+    if not isinstance(answer, str) or not answer.strip():
+        raise EvaluationError(f"{question_id}: answer가 비었다")
+    if not isinstance(messages, list) or not messages:
+        raise EvaluationError(f"{question_id}: messages가 비었다")
+    if not all(_is_loss_message(message) for message in messages):
+        raise EvaluationError(
+            f"{question_id}: messages에는 role이 system·user이고 content가 글자인 항목만 둔다"
+        )
+    if messages[-1]["role"] != "user":
+        raise EvaluationError(f"{question_id}: messages의 마지막은 user여야 한다")
+
+
+# messages 항목 하나가 system·user 역할에 글자 content를 가졌는지 돌려준다.
+# 예: _check_loss_row가 항목마다 부른다.
+def _is_loss_message(message) -> bool:
+    if not isinstance(message, dict):
+        return False
+    return message.get("role") in LOSS_ROLES and isinstance(message.get("content"), str)
+
+
+# 정답 시트 줄마다 입력·정답 토큰 ID를 만들고 길이 한도를 본다.
+# 예: 14B 모델을 올리기 전에 너무 긴 입력·정답을 싸게 걸러 낼 때.
+def _to_loss_inputs(tokenizer, loss_rows: list[dict]) -> list[dict]:
+    loss_inputs = []
+    for loss_row in loss_rows:
+        prompt_ids = _to_input_ids(tokenizer, loss_row["messages"])
+        answer_ids = tokenizer.encode(loss_row["answer"], add_special_tokens=False)
+        _check_loss_lengths(loss_row["id"], len(prompt_ids), len(answer_ids))
+        loss_inputs.append(
+            {"id": loss_row["id"], "prompt_ids": prompt_ids, "answer_ids": answer_ids}
+        )
+    return loss_inputs
+
+
+# 입력·정답 토큰 수가 스펙 한도(입력 3,584 · 출력 512) 안인지 본다.
+# 예: 문장 정답이 512토큰을 넘거나 방해 지문으로 입력이 넘칠 때.
+def _check_loss_lengths(
+    question_id: str, prompt_token_count: int, answer_token_count: int
+) -> None:
+    if prompt_token_count > MAX_INPUT_TOKENS:
+        raise EvaluationError(
+            f"{question_id}: 입력 {prompt_token_count}토큰이 한도 {MAX_INPUT_TOKENS}를 넘는다"
+        )
+    if not 0 < answer_token_count <= MAX_OUTPUT_TOKENS:
+        raise EvaluationError(
+            f"{question_id}: 정답 {answer_token_count}토큰이 1~{MAX_OUTPUT_TOKENS} 밖이다"
+        )
+
+
+# 정답 loss를 잰 조건(정답 시트·모델·어댑터·GPU·패키지)을 모은다. 어댑터 파일이 없으면 여기서 멈춘다.
+# 예: 14B를 올리기 전에 한 번 부른다.
+def _build_loss_conditions(
+    split: str, loss_sheet_sha256: str, model_name: str, adapter_path: Path | None
+) -> dict:
+    import torch  # Colab에만 있다
+
+    return {
+        "split": split,
+        "loss_sheet_sha256": loss_sheet_sha256,
+        "model": model_name,
+        "adapter": None if adapter_path is None else str(adapter_path),
+        "adapter_sha256": _hash_adapter(adapter_path),
+        "base_model": BASE_MODEL,
+        "base_revision": BASE_REVISION,
+        "loss_target": LOSS_TARGET,
+        "measured_at": datetime.now().astimezone().isoformat(timespec="seconds"),
+        "gpu": torch.cuda.get_device_name(0),
+        "packages": {package: _find_version(package) for package in RECORDED_PACKAGES},
+    }
+
+
+# 문항마다 정답 토큰 평균 loss를 재고 진행을 한 줄씩 찍는다.
+# 예: measure_answer_loss가 모델을 올린 뒤 부른다.
+def _measure_question_losses(model, loss_inputs: list[dict]) -> list[dict]:
+    question_losses = []
+    for number, loss_input in enumerate(loss_inputs, 1):
+        answer_ids = loss_input["answer_ids"]
+        loss_sum = _sum_answer_loss(model, loss_input["prompt_ids"], answer_ids)
+        question_loss = {
+            "id": loss_input["id"],
+            "answer_tokens": len(answer_ids),
+            "loss": loss_sum / len(answer_ids),
+        }
+        question_losses.append(question_loss)
+        print(
+            f"{number}/{len(loss_inputs)} {loss_input['id']} "
+            f"loss {question_loss['loss']:.4f}",
+            flush=True,
+        )
+    return question_losses
+
+
+# 입력 뒤에 정답을 붙여 한 번 계산하고, 정답 토큰들의 음의 로그 확률 합을 돌려준다.
+# 예: 정답이 12토큰이면 그 12개 위치의 loss를 더한 값이다.
+def _sum_answer_loss(model, prompt_ids: list[int], answer_ids: list[int]) -> float:
+    import torch  # Colab에만 있다
+
+    input_ids = torch.tensor([prompt_ids + answer_ids], device=model.device)
+    with torch.inference_mode():
+        logits = model(
+            input_ids=input_ids,
+            attention_mask=torch.ones_like(input_ids),
+            use_cache=False,
+        ).logits
+    if logits.shape[1] != input_ids.shape[1]:
+        raise EvaluationError("모델이 모든 위치의 logits를 돌려주지 않았다")
+    # 위치 i의 logits가 i+1번째 토큰을 맞힌다. 그래서 정답 바로 앞 위치부터 쓴다
+    answer_logits = logits[0, len(prompt_ids) - 1 : -1].float()
+    answer_targets = input_ids[0, len(prompt_ids) :]
+    loss_sum = torch.nn.functional.cross_entropy(
+        answer_logits, answer_targets, reduction="sum"
+    )
+    return loss_sum.item()
+
+
+# 잰 조건에 문항 수·정답 토큰 수·전체 loss·문항별 loss를 붙여 결과 한 벌을 만든다.
+# 예: measure_answer_loss가 결과 json을 쓰기 직전에 부른다.
+def _build_loss_result(loss_conditions: dict, question_losses: list[dict]) -> dict:
+    answer_token_counts = [
+        question_loss["answer_tokens"] for question_loss in question_losses
+    ]
+    return {
+        **loss_conditions,
+        "questions": len(question_losses),
+        "answer_tokens": sum(answer_token_counts),
+        "loss": _average_answer_loss(question_losses),
+        "question_losses": question_losses,
+    }
+
+
+# 문항별 평균 loss를 정답 토큰 수로 가중해 전체 평균을 돌려준다.
+# 예: 10토큰 loss 1.0과 30토큰 loss 2.0이면 (10 + 60) / 40 = 1.75다.
+def _average_answer_loss(question_losses: list[dict]) -> float:
+    # 학습 loss와 같은 눈금으로 보려고 문항 평균이 아니라 토큰 평균을 쓴다
+    total_tokens = sum(
+        question_loss["answer_tokens"] for question_loss in question_losses
+    )
+    total_loss = sum(
+        question_loss["loss"] * question_loss["answer_tokens"]
+        for question_loss in question_losses
+    )
+    return total_loss / total_tokens
+
+
+# 결과를 화면에 찍을 한 줄로 만든다.
+# 예: "loss 0.8123 · 315문항 · 정답 20,431토큰 · loss/dev-jr-base.json"
+def _summarize_loss(loss_result: dict, output_path: Path) -> str:
+    return (
+        f"loss {loss_result['loss']:.4f} · {loss_result['questions']}문항 · "
+        f"정답 {loss_result['answer_tokens']:,}토큰 · {output_path}"
+    )
+
+
 # ---------------------------------------------------------------- 파일 읽기·쓰기
 
 
@@ -1290,7 +1516,7 @@ def _write_csv(csv_path: Path, columns: tuple[str, ...], csv_rows: list[dict]) -
 # ---------------------------------------------------------------- 명령줄
 
 
-# generate·review-sheet·tally 세 명령의 인자를 정의한다.
+# generate·review-sheet·tally·loss 네 명령의 인자를 정의한다.
 # 예: main이 명령줄을 읽기 전에 부른다.
 def _build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description="3인 SFT 비교 평가 (dev·test 공용)")
@@ -1298,6 +1524,7 @@ def _build_parser() -> argparse.ArgumentParser:
     _add_generate_arguments(commands.add_parser("generate", help="Colab에서 답 생성"))
     _add_review_arguments(commands.add_parser("review-sheet", help="판정 시트 만들기"))
     _add_tally_arguments(commands.add_parser("tally", help="판정 집계"))
+    _add_loss_arguments(commands.add_parser("loss", help="Colab에서 정답 loss 재기"))
     return parser
 
 
@@ -1333,6 +1560,23 @@ def _add_tally_arguments(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--answers", type=Path, nargs="+", required=True)
 
 
+# loss 명령 인자를 더한다. 정답 시트는 줄마다 id·messages(system·user)·answer를 담는다.
+# 예: --split dev --sheet 정답 시트 --sheet-sha256 값 --model base --output 결과.json
+def _add_loss_arguments(parser: argparse.ArgumentParser) -> None:
+    parser.add_argument("--split", choices=("dev", "final"), required=True)
+    parser.add_argument(
+        "--sheet", type=Path, required=True, help="정답 시트 jsonl (id·messages·answer)"
+    )
+    parser.add_argument(
+        "--sheet-sha256", required=True, help="정답 시트를 만든 사람이 알려 준 값"
+    )
+    parser.add_argument("--model", required=True, help="비교표 모델 이름. 예: base")
+    parser.add_argument("--adapter", type=Path, help="드라이브 adapter 폴더. 없으면 기본 모델")
+    parser.add_argument(
+        "--output", type=Path, required=True, help="결과 json. 이미 있으면 멈춘다"
+    )
+
+
 # community.yaml v5 사본 경로 인자를 더한다.
 # 예: 저장소 파일이 v6으로 바뀐 뒤 --prompt community-v5.yaml
 def _add_prompt_argument(parser: argparse.ArgumentParser) -> None:
@@ -1365,6 +1609,16 @@ def _run_command(arguments: argparse.Namespace) -> None:
             arguments.answers,
             arguments.output_dir,
             arguments.prompt,
+        )
+        return
+    if arguments.command == "loss":
+        measure_answer_loss(
+            arguments.split,
+            arguments.sheet,
+            arguments.sheet_sha256,
+            arguments.model,
+            arguments.adapter,
+            arguments.output,
         )
         return
     print(tally_judgments(arguments.review, arguments.key, arguments.answers))
