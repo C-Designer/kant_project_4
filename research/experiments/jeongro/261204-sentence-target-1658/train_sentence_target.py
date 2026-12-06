@@ -65,7 +65,7 @@ METHOD = {
     "passages": "gold_only",
     "answer": "answer_text가 든 지문 문장 + 페르소나 말투",
     "unscored_personas": "excluded",
-    "fallback": "answer_text",
+    "fallback": "answer_text + ' [S1]' (문장을 못 쓰거나 조각이 지문에 여러 번 나올 때)",
 }
 # 로컬 점검에서만 바꾸는 학습 값. 로컬에는 bitsandbytes가 없어 8bit 옵티마이저를 못 쓰고,
 # unsloth의 gradient checkpointing 대신 transformers 것을 켠다
@@ -89,7 +89,10 @@ def main() -> None:
     arguments = _parse_arguments()
     run_dir = arguments.run_dir
     if (run_dir / "adapter").exists():
-        raise FileExistsError(run_dir / "adapter")
+        raise FileExistsError(
+            f"{run_dir / 'adapter'}가 이미 있다. 학습이 끝난 실행이니 노트북 6절로 간다. "
+            "새로 학습하려면 1절 run_name을 바꾼다"
+        )
     train_rows = load_train(arguments.train)
     # 학습이 다 끝난 뒤에 dev 파일 문제를 알면 늦어서, 모델을 올리기 전에 읽는다
     check_dev_rows = (
@@ -252,7 +255,9 @@ def _save_or_check_config(run_dir: Path, config: dict) -> None:
         _write_json(config_path, config)
         return
     if json.loads(config_path.read_text(encoding="utf-8")) != config:
-        raise ValueError(f"{config_path}가 이번 실행과 다르다. 새 --run-dir를 쓴다")
+        raise ValueError(
+            f"{config_path}가 이번 실행과 다르다. 노트북 1절 run_name을 바꿔 새 폴더로 실행한다"
+        )
 
 
 # 학습할 모델과 토크나이저를 올리고 DoRA·rsLoRA가 꺼졌는지 본다. local_model이 없으면 Colab용 14B 4bit다.
@@ -272,7 +277,7 @@ def _load_model(local_model: str | None):
 # 예: Colab L4에서 --local-model 없이 실행할 때.
 def _load_colab_model():
     # Colab에만 있다. RFT처럼 torch·transformers보다 먼저 불러 unsloth 설정이 먼저 들게 한다
-    from unsloth import FastLanguageModel
+    from unsloth import FastLanguageModel  # noqa: I001  순서를 바꾸면 unsloth 최적화가 빠진다
     import torch
     from transformers import set_seed
 
