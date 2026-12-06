@@ -1,10 +1,11 @@
-"""evaluation.py 검사: 시험지 봉인, 이어 하기, 판정 시트, 판정 집계.
+"""evaluation.py 검사: 시험지 봉인, 이어 하기, 판정 시트, 판정 집계, 정답 loss.
 Windows에서는 python -X utf8 -m pytest로 돌린다(팀 데이터를 UTF-8로 읽어야 한다)."""
 
 import csv
 import json
 from collections.abc import Callable
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
@@ -547,6 +548,141 @@ def test_tally_stops_without_exactly_one_base_model(tmp_path, dev_sheet):
         tally(tmp_path, answers_paths[1:])
 
 
+# ---------------------------------------------------------------- 정답 loss
+
+
+# 분할 문항을 모두 담은 정답 시트는 검사를 통과한다.
+# 예: 버전마다 dev 정답 시트를 만들어 sha256과 함께 넘길 때.
+def test_loss_sheet_with_every_dev_question_passes(tmp_path):
+    loss_sheet_path, loss_sheet_sha256 = write_loss_sheet(
+        tmp_path, build_loss_rows("dev")
+    )
+
+    loss_rows = evaluation.load_loss_sheet("dev", loss_sheet_path, loss_sheet_sha256)
+
+    assert len(loss_rows) == 315
+
+
+# 정답 시트 sha256이 적어 둔 값과 다르면 멈춘다.
+# 예: 정답 시트를 고친 뒤 예전 sha256을 넘겼을 때.
+def test_loss_sheet_stops_when_sha256_differs(tmp_path):
+    loss_sheet_path, _ = write_loss_sheet(tmp_path, build_loss_rows("dev"))
+
+    with pytest.raises(EvaluationError, match="sha256"):
+        evaluation.load_loss_sheet("dev", loss_sheet_path, "0" * 64)
+
+
+# 문항이 하나라도 빠지면 멈춘다.
+# 예: 문장으로 못 바꾼 문항을 정답 시트에서 빼 버렸을 때.
+def test_loss_sheet_stops_when_question_is_missing(tmp_path):
+    loss_rows = build_loss_rows("dev")[1:]
+    loss_sheet_path, loss_sheet_sha256 = write_loss_sheet(tmp_path, loss_rows)
+
+    with pytest.raises(EvaluationError, match="빠짐"):
+        evaluation.load_loss_sheet("dev", loss_sheet_path, loss_sheet_sha256)
+
+
+# 다른 분할 문항이 섞이면 멈춘다.
+# 예: dev 정답 시트에 final 문항을 넣었을 때.
+def test_loss_sheet_stops_when_question_comes_from_other_split(tmp_path):
+    loss_rows = build_loss_rows("dev")
+    loss_rows[0] = build_loss_rows("final")[0]
+    loss_sheet_path, loss_sheet_sha256 = write_loss_sheet(tmp_path, loss_rows)
+
+    with pytest.raises(EvaluationError, match="다른 분할"):
+        evaluation.load_loss_sheet("dev", loss_sheet_path, loss_sheet_sha256)
+
+
+# 정답이 비어 있으면 멈춘다.
+# 예: 정답 문장을 만들다 빈 글자가 들어갔을 때.
+def test_loss_sheet_stops_when_answer_is_empty(tmp_path):
+    loss_rows = build_loss_rows("dev")
+    loss_rows[0]["answer"] = "  "
+    loss_sheet_path, loss_sheet_sha256 = write_loss_sheet(tmp_path, loss_rows)
+
+    with pytest.raises(EvaluationError, match="answer가 비었다"):
+        evaluation.load_loss_sheet("dev", loss_sheet_path, loss_sheet_sha256)
+
+
+# messages에 assistant 답이 섞이면 멈춘다.
+# 예: 학습 데이터처럼 정답까지 messages에 넣어 버렸을 때.
+def test_loss_sheet_stops_when_messages_include_assistant_answer(tmp_path):
+    loss_rows = build_loss_rows("dev")
+    first_row = loss_rows[0]
+    first_row["messages"].append({"role": "assistant", "content": first_row["answer"]})
+    loss_sheet_path, loss_sheet_sha256 = write_loss_sheet(tmp_path, loss_rows)
+
+    with pytest.raises(EvaluationError, match="system·user"):
+        evaluation.load_loss_sheet("dev", loss_sheet_path, loss_sheet_sha256)
+
+
+# 입력이나 정답이 토큰 한도를 벗어나면 모델을 올리기 전에 멈춘다.
+# 예: 방해 지문으로 입력이 3,584토큰을 넘거나 정답 문장이 512토큰을 넘을 때.
+@pytest.mark.parametrize(
+    ("prompt_token_count", "answer_token_count", "message"),
+    [
+        (evaluation.MAX_INPUT_TOKENS + 1, 10, "입력"),
+        (10, evaluation.MAX_OUTPUT_TOKENS + 1, "정답"),
+        (10, 0, "정답"),
+    ],
+)
+def test_loss_lengths_stop_outside_limits(
+    prompt_token_count, answer_token_count, message
+):
+    with pytest.raises(EvaluationError, match=message):
+        evaluation._check_loss_lengths(
+            "train:1", prompt_token_count, answer_token_count
+        )
+
+
+# 전체 loss는 문항 평균이 아니라 정답 토큰 수로 가중한 평균이다.
+# 예: 10토큰 loss 1.0과 30토큰 loss 2.0이면 1.75다.
+def test_average_loss_weights_questions_by_answer_tokens():
+    question_losses = [
+        {"id": "train:1", "answer_tokens": 10, "loss": 1.0},
+        {"id": "train:2", "answer_tokens": 30, "loss": 2.0},
+    ]
+
+    average_loss = evaluation._average_answer_loss(question_losses)
+
+    assert average_loss == pytest.approx(1.75)
+
+
+# 정답 loss 합은 정답 위치의 음의 로그 확률을 손으로 더한 값과 같다.
+# 예: torch가 있는 컴퓨터에서만 돈다(팀 venv에는 없다).
+def test_answer_loss_sum_matches_hand_computed_log_probabilities():
+    torch = pytest.importorskip("torch")
+    # 입력 [0, 1] 뒤 정답 [2, 3]. 위치 1이 정답 첫 토큰을, 위치 2가 둘째 토큰을 맞힌다
+    logits = torch.tensor(
+        [
+            [
+                [0.0, 0.0, 0.0, 0.0],
+                [0.0, 0.0, 2.0, 0.0],
+                [0.0, 0.0, 0.0, 1.0],
+                [9.0, 9.0, 9.0, 9.0],
+            ]
+        ]
+    )
+    log_probabilities = torch.log_softmax(logits[0], dim=-1)
+    expected_loss_sum = -(log_probabilities[1, 2] + log_probabilities[2, 3]).item()
+
+    loss_sum = evaluation._sum_answer_loss(build_fake_model(logits), [0, 1], [2, 3])
+
+    assert loss_sum == pytest.approx(expected_loss_sum)
+
+
+# 모델이 마지막 위치의 logits만 돌려주면 멈춘다.
+# 예: 생성용 설정(마지막 logits만 남기기)이 켜진 채 loss를 잴 때.
+def test_answer_loss_stops_when_model_returns_only_last_logits():
+    torch = pytest.importorskip("torch")
+    last_position_logits = torch.zeros(1, 1, 4)
+
+    with pytest.raises(EvaluationError, match="logits"):
+        evaluation._sum_answer_loss(
+            build_fake_model(last_position_logits), [0, 1], [2, 3]
+        )
+
+
 # ---------------------------------------------------------------- 도우미
 
 
@@ -819,3 +955,42 @@ def fail_first_scored_without_cause(review_rows: list[dict]) -> None:
 # 예: 시트로 옮기다 답이 망가진 경우를 흉내 낼 때.
 def change_first_answer(review_rows: list[dict]) -> None:
     review_rows[0]["answer"] = "#ERROR!"
+
+
+# 분할 문항마다 짧은 지시문·질문과 원래 정답 구절을 담은 정답 시트 줄을 만든다.
+# 예: 정답 시트 검사 테스트가 고쳐 쓸 기본 줄.
+def build_loss_rows(split: str) -> list[dict]:
+    loss_rows = []
+    for question in evaluation_questions(split):
+        messages = [
+            {"role": "system", "content": "지문만 근거로 답한다."},
+            {"role": "user", "content": question["question"]},
+        ]
+        loss_rows.append(
+            {
+                "id": question["id"],
+                "messages": messages,
+                "answer": question["answer_text"],
+            }
+        )
+    return loss_rows
+
+
+# 정답 시트 줄을 jsonl로 쓰고 경로와 sha256을 돌려준다.
+# 예: 테스트마다 고친 정답 시트를 만들 때.
+def write_loss_sheet(folder: Path, loss_rows: list[dict]) -> tuple[Path, str]:
+    loss_sheet_path = folder / "loss-sheet.jsonl"
+    community_inputs.write_jsonl(loss_sheet_path, loss_rows)
+    return loss_sheet_path, community_inputs.sha256(loss_sheet_path)
+
+
+# 부르면 정해 둔 logits를 돌려주는 가짜 모델을 만든다.
+# 예: 정답 loss 계산을 손으로 계산한 값과 비교할 때.
+def build_fake_model(logits) -> Callable:
+    # 모델처럼 불리면 정해 둔 logits를 돌려준다.
+    # 예: _sum_answer_loss가 model(input_ids=…)로 부를 때.
+    def fake_model(**model_inputs):
+        return SimpleNamespace(logits=logits)
+
+    fake_model.device = "cpu"
+    return fake_model

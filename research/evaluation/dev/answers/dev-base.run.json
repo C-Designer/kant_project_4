@@ -1,0 +1,49 @@
+{
+  "split": "dev",
+  "model": "base",
+  "adapter": null,
+  "adapter_sha256": null,
+  "base_model": "unsloth/Qwen3-14B-unsloth-bnb-4bit",
+  "base_revision": "46105e245750aad3be7fd1d81c21cb03a0e438ed",
+  "sheet_sha256": "77160923753eb5b82a94fa2abfb4b30916a63de1aff3ddf482de69a9a5c7d4db",
+  "assignment_sha256": "17cdd7662d85fa825d1b718e499e93f5dccbeb8c21de6a3134b07e5a2ad47fa1",
+  "prompt_sha256": "367d451d138b46f381adc6c92cbfaba9cb4d729bb4d71649768e951eeea309f1",
+  "generation": {
+    "temperature": 0,
+    "top_p": 1,
+    "seed": 42,
+    "max_input_tokens": 3584,
+    "max_new_tokens": 512,
+    "repetition_penalty": 1.0,
+    "enable_thinking": false,
+    "batch_size": 1
+  },
+  "sessions": [
+    {
+      "started_at": "2026-12-05T11:07:18+00:00",
+      "gpu": "NVIDIA L4",
+      "packages": {
+        "torch": "2.8.0",
+        "transformers": "4.56.2",
+        "unsloth": "2025.10.12",
+        "peft": "0.17.1",
+        "unsloth_zoo": "2025.10.13",
+        "bitsandbytes": "0.48.1",
+        "accelerate": "1.10.1"
+      }
+    },
+    {
+      "started_at": "2026-12-05T11:14:20+00:00",
+      "gpu": "NVIDIA L4",
+      "packages": {
+        "torch": "2.8.0",
+        "transformers": "4.56.2",
+        "unsloth": "2025.10.12",
+        "peft": "0.17.1",
+        "unsloth_zoo": "2025.10.13",
+        "bitsandbytes": "0.48.1",
+        "accelerate": "1.10.1"
+      }
+    }
+  ]
+}
