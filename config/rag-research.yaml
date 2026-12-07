@@ -1,0 +1,129 @@
+# 팀 연구용 제안값. 실험 실행기가 읽도록 구현하기 전까지는 서비스 동작에 영향을 주지 않는다.
+status: draft
+base_revision: 8e12e2f1f8d338196eac7cefb6fdade9d0dd07b7
+seed: 42
+
+data:
+  corpus: data/datasets/finance-legal-mrc/corpus.jsonl
+  corpus_sha256: 27315dfb761622e56290526aca40f825ff56b1efa3f46770b7fc8b5514a69408
+  corpus_contexts: 2933
+  dev: data/splits/dev.jsonl
+  dev_sha256: db68a70bc0ffc8829dddedc09709682004c49bf747a88b553e1dcb615231e703
+  dev_size: 315
+  dev_personas: research/evaluation/dev/community-personas.jsonl
+  dev_personas_sha256: 17cdd7662d85fa825d1b718e499e93f5dccbeb8c21de6a3134b07e5a2ad47fa1
+  final: data/splits/final.jsonl
+  final_size: 100
+  final_personas: research/evaluation/final/community-personas.jsonl
+  final_candidates: data/splits/final_candidates.jsonl
+  final_candidates_size: 498
+  reference_field: answer_text
+
+query:
+  source: original_question
+  rewrite: false
+
+chunking:
+  body_max_tokens: 256
+  overlap_tokens: 0
+  tokenizer: qwen3_service
+  tokenizer_sha256: aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4
+  tokenizer_config_sha256: 5f95699c6cf42ee1e3ea6c468d6a1ad61fef4aadf5802b1b56fddbf68370a192
+  expected_chunk_count: 6204
+  id_fields: [context_id, chunk_index]
+  search_text: title_space_body
+
+retrieval:
+  candidates_per_retriever: 20
+  candidates_after_fusion: 20
+  final_top_k: 5
+  tie_break: corpus_chunk_order
+  bm25:
+    package_version: 0.2.2
+    analyzer: research.evaluation.run_dev.terms
+    k1: 1.5
+    b: 0.75
+    epsilon: 0.25
+    min_score_exclusive: 0
+  dense:
+    model: Qwen/Qwen3-Embedding-0.6B
+    revision: 97b0c614be4d77ee51c0cef4e5f07c00f9eb65b3
+    query_instruction: "Given a Korean question about finance or legal procedures, retrieve passages that support the answer."
+    document_instruction: null
+    pooling: last_token
+    padding_side: left
+    max_input_tokens: 512
+    encode_batch_size: 32
+    compute_dtype: float32
+    dimensions: 1024
+    l2_normalize: true
+    index: exact_cosine_float32
+  fusion:
+    method: rrf
+    rank_starts_at: 1
+    k: 60
+    bm25_weight: 1.0
+    dense_weight: 1.0
+    deduplicate_by: chunk_id
+  reranker:
+    model: Qwen/Qwen3-Reranker-0.6B
+    revision: e61197ed45024b0ed8a2d74b80b4d909f1255473
+    instruction_source: retrieval.dense.query_instruction
+    input_format: official_yes_no_template
+    scoring: log_softmax_yes_over_yes_no
+    max_input_tokens: 1024
+    batch_size: 8
+    compute_dtype: float32
+
+runs:
+  bm25: {retrieve: bm25, rerank: false}
+  dense: {retrieve: dense, rerank: false}
+  hybrid: {retrieve: rrf, rerank: false}
+  dense_rerank: {retrieve: dense, rerank: true}
+  hybrid_rerank: {retrieve: rrf, rerank: true}
+
+packing:
+  prompt: prompts/community.yaml
+  prompt_version: 5
+  prompt_sha256: 367d451d138b46f381adc6c92cbfaba9cb4d729bb4d71649768e951eeea309f1
+  implementation: service_reply_pack
+  order: retrieval_rank
+  max_input_tokens: 3584
+  reserved_output_tokens: 512
+  context_window_tokens: 4096
+
+generation:
+  run_during_retrieval_comparison: false
+  model_selection: freeze_one_snapshot_before_generation
+  temperature: 0.0
+  top_p: 1.0
+  seed: 42
+  enable_thinking: false
+
+evaluation:
+  selection_primary: packed_semantic_sufficiency_count
+  selection_tie_break: [retrieval_p95_ms, predefined_run_order]
+  predefined_run_order: [bm25, dense, hybrid, dense_rerank, hybrid_rerank]
+  judge:
+    proposed_model: gpt-4.1-mini-2025-04-14
+    temperature: 0.0
+    calibration_questions: 20
+    calibration_annotators: 2
+  retrieval_diagnostics:
+    - hit_at_5
+    - packed_context_id_hit
+    - ragas_llm_context_precision_with_reference
+    - ragas_llm_context_recall
+    - retrieval_p50_ms
+    - retrieval_p95_ms
+  reply_diagnostics:
+    - accuracy_and_grounding
+    - persona_style
+    - ragas_faithfulness
+    - ragas_response_relevancy
+  legacy_dev:
+    path: research/evaluation/dev/bm25-summary.json
+    hit_at_5_count: 282
+    packed_context_id_hit_count: 282
+    max_input_tokens: 1792
+    reserved_output_tokens: 256
