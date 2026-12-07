@@ -61,7 +61,8 @@ def load_train(path):
     rows = read_rows(path)
     ids = [r["id"] for r in rows]
     shared = {r.get("id") or r["question_id"] for r in read_rows(SHARED_IDS)}
-    if len(set(ids)) != len(ids) or not set(ids) <= shared:
+    # r3부터 같은 문항을 한 번 더 넣을 때는 "train:123#2"처럼 쓴다. #앞은 공용 1,658 ID여야 한다.
+    if len(set(ids)) != len(ids) or not {i.split("#")[0] for i in ids} <= shared:
         raise ValueError("train.jsonl IDs must be unique and come from the shared 1,658 list")
     return rows
 
