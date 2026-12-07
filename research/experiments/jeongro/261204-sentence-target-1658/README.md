@@ -43,5 +43,5 @@ python -X utf8 -m research.experiments.jeongro.261204-sentence-target-1658.train
 5. [x] 무료 점검: 끝 토큰 `<|im_end|>` 출력층 행이 학습됨, pad와 eos가 다름, 팀 토큰 계산과 transformers 채팅 템플릿이 토큰까지 같음, 14B 토크나이저로 train 1,244줄 모두 정답만 학습 대상이고 끝 토큰 포함, 다른 패키지 조합에서 다시 만들어도 sha256이 같음
 6. [x] 학습 코드 (RFT와 같은 학습 값)
 7. [ ] 같은 계열 작은 모델(Qwen3-0.6B)로 로컬에서 1 epoch 끝까지: 노트북 GPU(8GB) 메모리가 모자라 156 step 중 95 step에서 멈췄다. 확인한 것: 전체 156 step, loss 0.43 → 0.07, 50 step 체크포인트, 이어 하기 시작. 학습 뒤 생성이 `<|im_end|>`에서 멈추는 것은 2 step 점검에서만 확인했다. Colab L4(24GB)에서 노트북 5절이 다시 확인한다
-8. [ ] Colab L4 학습
+8. [x] Colab L4 학습 (r1): 156/156 step, 평균 train loss 0.0712, 마지막 기록 0.0261, 학습 직후 dev 3문항 생성이 모두 `<|im_end|>`로 끝남
 9. [ ] dev 정답 loss, dev 답 생성·판정
