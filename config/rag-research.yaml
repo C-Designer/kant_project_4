@@ -105,8 +105,9 @@ evaluation:
   selection_tie_break: [retrieval_p95_ms, predefined_run_order]
   predefined_run_order: [bm25, dense, hybrid, dense_rerank, hybrid_rerank]
   judge:
-    proposed_model: gpt-4.1-mini-2025-04-14
-    temperature: 0.0
+    model: gpt-6-luna
+    reasoning_effort: low
+    output: strict_json_schema
     calibration_questions: 20
     calibration_annotators: 2
   retrieval_diagnostics:
