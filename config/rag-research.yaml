@@ -101,7 +101,7 @@ generation:
   enable_thinking: false
 
 evaluation:
-  selection_primary: packed_semantic_sufficiency_count
+  selection_primary: hit_at_5
   selection_tie_break: [retrieval_p95_ms, predefined_run_order]
   predefined_run_order: [bm25, dense, hybrid, dense_rerank, hybrid_rerank]
   judge:
@@ -110,7 +110,7 @@ evaluation:
     calibration_questions: 20
     calibration_annotators: 2
   retrieval_diagnostics:
-    - hit_at_5
+    - packed_semantic_sufficiency_count
     - packed_context_id_hit
     - ragas_llm_context_precision_with_reference
     - ragas_llm_context_recall
