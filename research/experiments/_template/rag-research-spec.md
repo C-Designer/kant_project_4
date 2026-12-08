@@ -42,7 +42,7 @@
 
 ## 4. dev 결과와 설정 채택
 
-| 실행 | 충분 O/315 | Hit@5 | 입력 ID Hit | Context Precision | Context Recall | p50/p95 ms | 기술 오류 |
+| 실행 | Hit@5(주지표) | 입력 ID Hit | 충분 O/315 | Context Precision | Context Recall | p50/p95 ms | 기술 오류 |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | 기준 실행 (예시 `bm25`, `hybrid_rerank`) | | | | | | | |
 | 실험 실행 | | | | | | | |
@@ -60,7 +60,7 @@
 | 항목 | 기록 |
 | --- | --- |
 | 봉인 해제 날짜 / 로스터·배정표·입력 SHA-256 | |
-| BM25 / 채택 검색 결과 | 충분 O/100 · Hit@5 · 입력 ID Hit |
+| BM25 / 채택 검색 결과 | Hit@5 · 입력 ID Hit · 충분 O/100 |
 | 동일 생성 모델 비교 | 스냅샷 · 정확성+근거 동시 통과 · 말투 · Faithfulness · Response Relevancy |
 | 제출용 Base/SFT 공통 검색 입력 | 원래 질문마다 1회 검색한 공통 입력의 경로 · SHA-256 |
 | 결과 파일 | 순위·입력·판정·요약 경로와 SHA-256 |
