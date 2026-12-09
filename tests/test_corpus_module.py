@@ -1,5 +1,8 @@
 """말뭉치 모듈 이동(#52) 뒤에도 값이 한 곳에서 나오는지 확인한다."""
 import importlib.util
+import os
+import subprocess
+import sys
 from pathlib import Path
 
 import pytest
@@ -35,11 +38,39 @@ def test_old_import_paths_reexport_the_moved_objects():
     assert issubclass(run_dev.Inputs, ServiceTokenizer)
 
 
-def test_service_tokenizer_rejects_unexpected_file(monkeypatch):
-    wrong = {file: "0" * 64 for file in TOKENIZER_SHA256}
+@pytest.mark.parametrize("file", sorted(TOKENIZER_SHA256))
+def test_service_tokenizer_rejects_unexpected_file(monkeypatch, file):
+    # 파일 하나만 틀려도 막혀야 하므로 한 번에 하나씩만 망가뜨린다.
+    wrong = {**TOKENIZER_SHA256, file: "0" * 64}
     monkeypatch.setattr("src.dead_community.corpus.tokenizer.TOKENIZER_SHA256", wrong)
-    with pytest.raises(ValueError, match="Unexpected"):
+    with pytest.raises(ValueError, match=f"Unexpected {file}"):
         ServiceTokenizer()
+
+
+# 서비스 전용 패키지를 막고 run_dev를 불러온다. 옛 run_dev도 쓰던 numpy·rank_bm25는 막지 않는다
+# (Colab 평가 환경에는 langchain 등이 없고 rank-bm25와 학습 패키지만 깔려 있다).
+_IMPORT_BLOCKER = """
+import importlib.abc, sys
+
+BLOCKED = {"langchain_core", "langchain", "fastapi", "httpx", "langfuse", "pydantic_settings", "psycopg"}
+
+
+class Blocker(importlib.abc.MetaPathFinder):
+    def find_spec(self, name, path, target=None):
+        if name.split(".")[0] in BLOCKED:
+            raise ImportError("blocked " + name)
+
+
+sys.meta_path.insert(0, Blocker())
+import research.evaluation.run_dev
+"""
+
+
+def test_run_dev_imports_without_service_packages():
+    # 다른 테스트에 영향이 없도록 별도 프로세스에서 실행한다.
+    result = subprocess.run([sys.executable, "-c", _IMPORT_BLOCKER], capture_output=True, text=True,
+                            env={**os.environ, "PYTHONPATH": "."})
+    assert result.returncode == 0, result.stderr
 
 
 def test_corpus_chunk_count_matches_research_config():
