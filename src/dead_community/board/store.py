@@ -11,7 +11,10 @@ from ..personas.selection import select_reply_personas
 
 
 # 스키마는 schema/sqlite.sql에 있다. 마커 줄 앞은 먼저, 뒤는 ALTER TABLE 보강 뒤에 실행한다.
-BASE_SCHEMA, _, INDEX_SCHEMA = (Path(__file__).parent / "schema" / "sqlite.sql").read_text().partition("-- @@after-alter\n")
+_SCHEMA_TEXT = (Path(__file__).parent / "schema" / "sqlite.sql").read_text(encoding="utf-8")
+BASE_SCHEMA, _MARKER, INDEX_SCHEMA = _SCHEMA_TEXT.partition("-- @@after-alter\n")
+if not _MARKER:  # 마커가 없으면 인덱스 스키마가 빈 채로 조용히 넘어가므로 바로 알린다.
+    raise RuntimeError("schema/sqlite.sql에 '-- @@after-alter' 구분 주석이 없습니다")
 # 예전 DB에는 없던 entries 컬럼이다. 없으면 ALTER TABLE로 더한다.
 ADDED_COLUMNS = (("model", "TEXT"), ("latency_ms", "INTEGER"), ("category", "TEXT DEFAULT 'free'"), ("tags", "TEXT"))
 

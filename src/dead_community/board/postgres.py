@@ -52,7 +52,7 @@ class PostgresBoard(Board):
         self.publisher = publisher or publish_jobs
         # Schema initialization must serialize concurrent cold starts.
         with self.db(True) as db:
-            db.conn.execute(Path(__file__).parent.joinpath("schema", "postgres.sql").read_text())
+            db.conn.execute(Path(__file__).parent.joinpath("schema", "postgres.sql").read_text(encoding="utf-8"))
 
     @contextmanager
     def db(self, write=False):

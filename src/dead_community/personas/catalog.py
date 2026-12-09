@@ -5,4 +5,4 @@ import yaml
 
 
 def load_prompt():
-    return yaml.safe_load(Path("prompts/community.yaml").read_text())
+    return yaml.safe_load(Path("prompts/community.yaml").read_text(encoding="utf-8"))

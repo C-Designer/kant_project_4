@@ -27,10 +27,10 @@ def entries_columns(sql):
 
 
 def test_entries_columns_match_between_sqlite_and_postgres():
-    sqlite = entries_columns((SCHEMA / "sqlite.sql").read_text())
+    sqlite = entries_columns((SCHEMA / "sqlite.sql").read_text(encoding="utf-8"))
     # 예전 DB 호환용 ALTER TABLE로 더하는 컬럼은 store.ADDED_COLUMNS에 있다.
     sqlite += [name for name, _ in store.ADDED_COLUMNS]
-    postgres = entries_columns((SCHEMA / "postgres.sql").read_text())
+    postgres = entries_columns((SCHEMA / "postgres.sql").read_text(encoding="utf-8"))
     assert len(sqlite) == len(set(sqlite))
     assert set(sqlite) == set(postgres), (sorted(set(sqlite) ^ set(postgres)))
 
