@@ -142,7 +142,7 @@ loss는 10 step마다 기록됐다(드라이브 `train_log.json`). 에폭 평균
 | 지시문·배정표 sha256 확인 | 실행 기록에 남은 값: `prompts/community.yaml` `367d451d138b46f381adc6c92cbfaba9cb4d729bb4d71649768e951eeea309f1` (2절 v5 값과 같음) · `dev/community-personas.jsonl` `17cdd7662d85fa825d1b718e499e93f5dccbeb8c21de6a3134b07e5a2ad47fa1` · 팀 코드 커밋 `35d16c93772ccb0e4fba1ac932bac89a37bf9c08` | 열지 않음 |
 | GPU · 패키지 버전 | NVIDIA L4 · torch 2.8.0 · transformers 4.56.2 · unsloth 2025.10.12 · unsloth_zoo 2025.10.13 · peft 0.17.1 · bitsandbytes 0.48.1 · accelerate 1.10.1 (출처 `dev-tv2_backup_e2.run.json`) | 열지 않음 |
 | 모델별 어댑터 경로 | s584 `member3-raft-tv2_backup/adapter` (`2f0b8ed2…`) · e1 `checkpoint-195` (`62ff7e62fa2a…`) · e2 `checkpoint-390` (`f1db52420a5a…`) · 기존 tv2는 새로 생성하지 않고 기존 답 `dead-community/eval/member3-raft/tv2/dev/dev-tv2.jsonl` (sha256 `28192fea3dc5832d3965e0f13f4a51f2be2cbc1e10f1fdfce7085e81435cf507`, 315행, 원호님 `results_compare.md`의 "28192fea · 315"와 같음)을 판정 | 열지 않음 |
-| 응답·판정 파일 | 답변 `MyDrive/dead-community/eval/member3-raft/tv2_backup/dev_{s584,e1,e2}/`, sha256 앞 8자리 s584 `67183891` · e1 `bf9f4aad` · e2 `4afad30f`. 판정 [`RAFT-tv2_backup-dev-AI1차판정.jsonl`](RAFT-tv2_backup-dev-AI1차판정.jsonl) (1,575행: id, persona, model, judge_round, answer, reference, accuracy, grounding, tone, reason, flag) | 열지 않음 |
+| 응답·판정 파일 | 답변 `MyDrive/dead-community/eval/member3-raft/tv2_backup/dev_{s584,e1,e2}/`, sha256 앞 8자리 s584 `67183891` · e1 `bf9f4aad` · e2 `4afad30f`. 판정 [`RAFT-tv2_backup-dev-AI1차판정.jsonl`](RAFT-tv2_backup-dev-AI1차판정.jsonl) (1,575행, sha256 `ba6b123c33950debd3a750f04a50cb842e25699510530358a90c695425d7dd18`. 열: id, persona, scored, model, judge_round, answer, reference, accuracy, grounding, tone, reason, flag) | 열지 않음 |
 | 판정 상태 (1차 / 사람 확정) | AI 블라인드 1차. Aside 서브에이전트(Claude Opus 계열) 8묶음 × 2회차, 팀 `JUDGE_INSTRUCTIONS`·`TONE_RUBRIC` 기준, 모델명을 가리고 답 순서를 섞었다. 사람 검수는 반영하지 않았다 | 열지 않음 |
 | 누락 · 중복 · 빈 답 · 실행 실패 | 모델마다 315/315 생성 · 빈 답 0 · 출력 한도 도달 0 · 실행 실패 0 | 열지 않음 |
 
@@ -193,7 +193,7 @@ loss는 10 step마다 기록됐다(드라이브 `train_log.json`). 에폭 평균
 | 공통 20문항 | 미측정. 사람 검수가 없다 |
 | 나머지 문항 | Aside 서브에이전트(Claude Opus 계열) AI 블라인드 1차, 8묶음 × 2회차. 1회차 tv2·195·584 step 답 945개, 2회차 tv2·390 step 답 630개. 모델명을 가리고 답 순서를 섞었다. tv2는 두 회차에 모두 넣어 판정 일관성을 확인했다 |
 | 말투 | `TONE_RUBRIC` 기준 AI 블라인드 1차, 전체 315문항 |
-| 문항별 판정 파일 | [`RAFT-tv2_backup-dev-AI1차판정.jsonl`](RAFT-tv2_backup-dev-AI1차판정.jsonl) (이 폴더, 1,575행) |
+| 문항별 판정 파일 | [`RAFT-tv2_backup-dev-AI1차판정.jsonl`](RAFT-tv2_backup-dev-AI1차판정.jsonl) (이 폴더, 1,575행, sha256 `ba6b123c…`). 모델·회차별로 집계하면 4모델 표의 정확성·입력 근거·동시 통과·말투 값과 같다 |
 
 ## 6. 눈에 띄는 문항
 
