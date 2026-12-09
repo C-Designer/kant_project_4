@@ -241,3 +241,32 @@ def test_validate_single_adapter_dir(tmp_path: Path):
     (tmp_path / "reference").mkdir()
     with pytest.raises(ValueError, match="하위 어댑터 디렉터리"):
         td.validate_single_adapter_dir(tmp_path, expected_r=16)
+
+
+def test_dpo_step_loss_and_grad_scale_matches_finite_diff():
+    import math
+
+    td = _load("train_dpo")
+
+    # 1) pi == ref일 때 loss == log(2), margin == 0
+    loss0, gs0, rc0, rr0, m0 = td.dpo_step_loss_and_grad_scale(-10.0, -12.0, -10.0, -12.0, beta=0.1)
+    assert math.isclose(loss0, math.log(2.0), rel_tol=1e-9)
+    assert m0 == 0.0
+    assert rc0 == 0.0 and rr0 == 0.0
+    assert math.isclose(gs0, -0.05, rel_tol=1e-9)
+
+    # 2) 유한차분으로 dL/dpi_c == grad_scale, dL/dpi_r == -grad_scale 검증
+    pi_c, pi_r, ref_c, ref_r, beta = -8.5, -13.0, -10.0, -12.0, 0.1
+    loss, gs, rc, rr, margin = td.dpo_step_loss_and_grad_scale(pi_c, pi_r, ref_c, ref_r, beta=beta)
+    assert margin > 0.0 and loss < math.log(2.0)
+
+    eps = 1e-6
+    loss_cp, *_ = td.dpo_step_loss_and_grad_scale(pi_c + eps, pi_r, ref_c, ref_r, beta=beta)
+    loss_cm, *_ = td.dpo_step_loss_and_grad_scale(pi_c - eps, pi_r, ref_c, ref_r, beta=beta)
+    fd_c = (loss_cp - loss_cm) / (2 * eps)
+    assert math.isclose(gs, fd_c, rel_tol=1e-6)
+
+    loss_rp, *_ = td.dpo_step_loss_and_grad_scale(pi_c, pi_r + eps, ref_c, ref_r, beta=beta)
+    loss_rm, *_ = td.dpo_step_loss_and_grad_scale(pi_c, pi_r - eps, ref_c, ref_r, beta=beta)
+    fd_r = (loss_rp - loss_rm) / (2 * eps)
+    assert math.isclose(-gs, fd_r, rel_tol=1e-6)
