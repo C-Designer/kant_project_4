@@ -92,3 +92,16 @@ cp .env.example .env                     # 값은 튜터 안내와 팀 Langfuse�
 uv run pytest                            # 테스트
 uv run python scripts/check_splits.py    # 분할 중복 검사
 ```
+
+## 줄 끝 (LF)
+
+- 설정·프롬프트·데이터·실험 코드 파일은 sha256 으로 고정해 검사합니다. 줄 끝이 CRLF 로 바뀌면 내용이 같아도 검사가 깨집니다.
+- 저장소 루트의 `.gitattributes` 가 모든 텍스트 파일을 LF 로 받게 합니다. `.bat` 파일은 커밋된 그대로(CRLF) 두고 변환하지 않습니다.
+- Windows 에서 이 규칙이 들어오기 전에 받은 작업 폴더는 한 번만 다시 받습니다. `git reset --hard` 는 커밋하지 않은 변경을 지우므로, 먼저 커밋하거나 `git stash` 로 치워 둡니다.
+
+```bash
+git status                     # 변경이 없어야 합니다
+git rm -r --cached . -q        # 인덱스만 비웁니다 (파일은 그대로)
+git reset --hard               # .gitattributes 기준으로 다시 받기
+git ls-files --eol             # w/ 칸: 텍스트는 w/lf, 빈 파일(.gitkeep)은 w/none, .bat 은 w/crlf
+```
