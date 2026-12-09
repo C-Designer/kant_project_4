@@ -1,0 +1,61 @@
+# jeongro/261208-learned-rag 실행 설정. 공통값은 config/rag-research.yaml(PR #41 초안 c1a0d5c)에서 읽는다.
+# 여기에는 공통값에서 바꾼 실행과 내 방법의 고유 값만 적는다. 실행기는 공통 설정 sha256이 다르면 멈춘다.
+experiment_id: jeongro/261208-learned-rag
+author: 이정로
+common_config: config/rag-research.yaml
+common_config_sha256: bb0895ecba274521804f28e14e20ce6c02ea4a3bd3f843c758155905f4312f77
+output_dir: outputs/rag/jeongro-261208-learned-rag
+
+# 공통 기준 5개(bm25·dense·hybrid·dense_rerank·hybrid_rerank) 다음에 돌리는 내 실행.
+# 비교 상대 대비 한 가지만 바꾼다. 후보 수(20·20·5)·입력 조립·예산은 공통값 그대로다.
+runs:
+  tuned_dense:          # dense 대비: 임베딩 가중치만 학습한 것으로
+    {retrieve: dense, rerank: false, embedding: tuned, search_text: title_space_body}
+  tuned_hybrid:         # hybrid 대비: 임베딩 가중치만
+    {retrieve: rrf, rerank: false, embedding: tuned, search_text: title_space_body}
+  tuned_hybrid_rerank:  # hybrid_rerank 대비: 임베딩 가중치만 (후보 1 + 후보 2)
+    {retrieve: rrf, rerank: true, embedding: tuned, search_text: title_space_body}
+  context_bm25:         # bm25 대비: 검색 글에 조각 맥락 문장만 붙임 (후보 3 단독)
+    {retrieve: bm25, rerank: false, embedding: base, search_text: contextual}
+  context_tuned_hybrid_rerank:  # tuned_hybrid_rerank 대비: 검색 글에 맥락 문장 (임베딩도 같은 글로 학습)
+    {retrieve: rrf, rerank: true, embedding: tuned_contextual, search_text: contextual}
+  # 리랭커 순위에 1단계 순위를 RRF로 섞는다(2026-12-08 dev 결과를 본 뒤 추가). fuse_runs.py로 결과 파일에서 만든다
+  hybrid_rerank_rrf:    # hybrid_rerank 대비: 섞기 기본값(k 60, 1:1)
+    {retrieve: rrf, rerank: true, embedding: base, search_text: title_space_body, first_stage_fusion: {k: 60, weight: 1.0}}
+  tuned_hybrid_rerank_rrf:  # tuned_hybrid_rerank 대비: 섞기 기본값(k 60, 1:1)
+    {retrieve: rrf, rerank: true, embedding: tuned, search_text: title_space_body, first_stage_fusion: {k: 60, weight: 1.0}}
+  tuned_hybrid_rerank_rrf_k10_w2:  # dev를 보고 고른 섞기 값이라 홀드아웃으로 확인한다
+    {retrieve: rrf, rerank: true, embedding: tuned, search_text: title_space_body, first_stage_fusion: {k: 10, weight: 2.0}}
+
+# 후보 1: 임베딩 학습. 기본 모델·지시문·입력 길이는 공통 dense 값을 그대로 쓰고 가중치만 바꾼다.
+embedding_training:
+  holdout_ratio: 0.2          # 학습 문서 20%는 학습에서 빼고 검색기 점검용으로 남긴다
+  hard_negative_depth: 30     # BM25 상위 30개에서 정답 지문이 아닌 첫 조각을 오답으로
+  loss: cached_multiple_negatives_ranking
+  batch_size: 64              # 같은 묶음의 다른 정답이 오답 역할을 해서 클수록 좋다. 메모리는 mini_batch로 나눈다
+  mini_batch_size: 16
+  epochs: 1
+  learning_rate: 2.0e-5
+  warmup_ratio: 0.1
+  weight_decay: 0.01
+  max_input_tokens: 512
+  bf16_autocast: true         # 가중치는 float32로 두고 계산만 bf16 (L4)
+  seed: 42
+
+# 리랭커 학습(train_reranker.py). 임베딩 학습과 같은 학습용 문서(80%)만 쓰고, 오답은 학습한 하이브리드 후보에서 고른다.
+reranker_training:
+  negatives_per_question: 3   # 묶음 = 정답 조각 1 + 오답 3
+  epochs: 1
+  learning_rate: 1.0e-5
+  warmup_ratio: 0.1
+  accumulation_groups: 8      # 묶음 8개마다 가중치를 고친다
+  seed: 42
+
+# 후보 3: 조각 맥락 문장. 질문·정답은 쓰지 않고 조각과 앞뒤 조각만 본다.
+chunk_contexts:
+  model: qwen3-14b-base       # 수업 Endpoint 호출명. 다른 OpenAI 호환 서버도 된다
+  max_new_tokens: 120
+  temperature: 0.0
+  top_p: 1.0
+  seed: 42
+  workers: 4
