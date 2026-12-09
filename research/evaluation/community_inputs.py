@@ -18,6 +18,7 @@ import yaml
 from research.evaluation.questions import evaluation_questions
 from research.evaluation.run_dev import Inputs
 from scripts.freeze_splits import DATA, read_rows
+from src.dead_community.prompting.packer import build_messages, build_system
 
 PROMPT = Path("prompts/community.yaml")
 PROMPT_SHA256 = "367d451d138b46f381adc6c92cbfaba9cb4d729bb4d71649768e951eeea309f1"  # version 5, 743f1e2
@@ -44,14 +45,10 @@ def assign(ids, roles):
 
 
 def messages(prompt, role, question, passages):
-    """Same assembly as the service's ReplyModel.pack, without trimming. passages: [(title, text)]."""
-    persona = prompt["personas"][role]
-    system = "\n".join((prompt["system"], "가상 정치 성향: " + persona["orientation"], persona["instruction"],
-                        "말투 예시(현재 대화와 무관): " + persona["example"], prompt["output_check"]))
+    """Same assembly as the service's ContextPacker, without trimming. passages: [(title, text)]."""
     data = dict(post=question, target=question, parent=None, recent=[],
                 evidence=[dict(id=f"S{n}", title=title, text=text) for n, (title, text) in enumerate(passages, 1)])
-    return [{"role": "system", "content": system},
-            {"role": "user", "content": json.dumps(data, ensure_ascii=False)}]
+    return build_messages(build_system(prompt, role), data)
 
 
 def write_jsonl(path, rows):

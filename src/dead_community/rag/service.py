@@ -1,5 +1,4 @@
 """Ground community replies in the same BM25 corpus as the development run."""
-import json
 import os
 from contextlib import nullcontext
 from functools import lru_cache
@@ -16,6 +15,7 @@ from rank_bm25 import BM25Okapi
 from ..corpus.chunking import chunks
 from ..corpus.loading import DATA, read_rows
 from ..corpus.tokenizer import ServiceTokenizer
+from ..prompting.packer import ContextPacker
 from .bm25 import terms
 
 
@@ -63,47 +63,8 @@ class ReplyModel:
         return self.retriever.invoke(query)
 
     def pack(self, role, context, docs):
-        persona = self.prompt["personas"][role]
-        system = "\n".join((self.prompt["system"], "가상 정치 성향: " + persona["orientation"], persona["instruction"],
-                            "말투 예시(현재 대화와 무관): " + persona["example"],
-                            self.prompt["output_check"]))
-        data = dict(context, recent=list(context["recent"]), evidence=[])
-
-        def messages():
-            return [{"role": "system", "content": system},
-                    {"role": "user", "content": json.dumps(data, ensure_ascii=False)}]
-
-        def fits():
-            return self.inputs.length(messages()) <= self.inputs.cap
-
-        # Leave space for a retrieved passage; trim peripheral context first.
-        while data["recent"] and self.inputs.length(messages()) > self.inputs.cap - 450:
-            data["recent"].pop(0)
-        for key in ("post", "parent", "target"):
-            while data[key] and len(data[key]) > 120 and self.inputs.length(messages()) > self.inputs.cap - 450:
-                text = data[key]
-                keep = len(text) // 3
-                data[key] = text[:keep] + "…" + text[-keep:]
-        for doc in docs:
-            snippet = dict(id=f"S{len(data['evidence']) + 1}", title=doc.metadata["title"], text=doc.page_content)
-            data["evidence"].append(snippet)
-            if fits():
-                continue
-            lo, hi = 0, len(doc.page_content)
-            while lo < hi:
-                mid = (lo + hi + 1) // 2
-                snippet["text"] = doc.page_content[:mid]
-                if fits():
-                    lo = mid
-                else:
-                    hi = mid - 1
-            snippet["text"] = doc.page_content[:lo]
-            if not snippet["text"].strip():
-                data["evidence"].pop()
-            break
-        if not fits():
-            raise ValueError("Input exceeds the model budget")
-        return messages(), data["evidence"]
+        # 동결 실험이 다른 객체를 self로 넘기므로 self.prompt와 self.inputs만 쓴다.
+        return ContextPacker(self.prompt, self.inputs.length, self.inputs.cap).pack(role, context, docs)
 
     def observe(self, **fields):
         return self.tracer.start_as_current_observation(**fields) if self.tracer else nullcontext()

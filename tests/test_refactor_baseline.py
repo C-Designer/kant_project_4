@@ -19,6 +19,7 @@ from langchain_core.documents import Document
 
 from research.evaluation.questions import evaluation_questions
 from scripts.freeze_splits import read_rows
+from src.dead_community.prompting.packer import ContextPacker
 from src.dead_community.rag.service import ReplyModel
 
 DEV = Path("research/evaluation/dev")
@@ -99,10 +100,9 @@ def test_pack_output_matches_golden(dev_retrievals):
 
 
 def test_pack_trims_thread_and_evidence_to_fit_budget():
-    model = object.__new__(ReplyModel)
-    model.prompt = yaml.safe_load(Path("prompts/community.yaml").read_text())
+    prompt = yaml.safe_load(Path("prompts/community.yaml").read_text())
     # 토크나이저 대신 사용자 메시지의 글자 수로 길이 제한을 재현한다.
-    model.inputs = SimpleNamespace(length=lambda messages: len(messages[1]["content"]), cap=800)
+    packer = ContextPacker(prompt, lambda messages: len(messages[1]["content"]), 800)
     head, middle, tail = "a" * 100, "b" * 100, "c" * 100
     thread = {
         "post": head + middle + tail,
@@ -113,7 +113,7 @@ def test_pack_trims_thread_and_evidence_to_fit_budget():
     chunk = "0123456789" * 100
     doc = Document(page_content=chunk, metadata={"id": "doc", "title": "문서"})
 
-    messages, evidence = model.pack("dry_joker", thread, [doc])
+    messages, evidence = packer.pack("dry_joker", thread, [doc])
 
     assert json.loads(messages[1]["content"]) == dict(
         thread, post=head + "…" + tail, recent=[], evidence=evidence
@@ -121,7 +121,19 @@ def test_pack_trims_thread_and_evidence_to_fit_budget():
     snippet, = evidence
     assert 0 < len(snippet["text"]) < len(chunk)
     assert snippet["text"] == chunk[:len(snippet["text"])]
-    assert model.inputs.length(messages) == model.inputs.cap
+    assert packer.length(messages) == packer.cap
+
+
+def test_reply_model_pack_delegates_to_context_packer():
+    # 동결 실험은 self.prompt와 self.inputs만 가진 객체로 ReplyModel.pack을 부른다.
+    prompt = yaml.safe_load(Path("prompts/community.yaml").read_text())
+    length = lambda messages: len(messages[1]["content"])
+    stand_in = SimpleNamespace(prompt=prompt, inputs=SimpleNamespace(length=length, cap=800))
+    thread = {"post": "글", "target": "질문", "parent": None, "recent": ["댓글"]}
+    doc = Document(page_content="근거" * 50, metadata={"id": "doc", "title": "문서"})
+
+    assert ReplyModel.pack(stand_in, "dry_joker", thread, [doc]) == \
+        ContextPacker(prompt, length, 800).pack("dry_joker", thread, [doc])
 
 
 def write_golden():
