@@ -20,6 +20,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field, field_validator
 
 from .board.store import Board, BoardError
+from .replies import worker as reply_worker
 
 STATIC = Path(__file__).with_name("static")
 
@@ -82,27 +83,32 @@ def create_app(path=None, responder=None, worker=True):
     limits = {}
     model = responder
 
-    def run():
+    def load_model():
         nonlocal model
+        if model is None:
+            from .rag.service import ReplyModel
+
+            model = ReplyModel(prompt)
+        return model
+
+    def run():
         while not stop.is_set():
             job = store.next_job()
             if job is None:
                 wake.wait(1)
                 wake.clear()
                 continue
-            target, role, context = job
-            try:
-                if model is None:
-                    from .rag.service import ReplyModel
-                    model = ReplyModel(prompt)
-                started = time.monotonic()
-                answer, sources = model(role, context)
-            except Exception:
-                # No endpoint payloads, user text, or credentials in error logs.
-                store.finish(target, role)
-            else:
-                store.finish(target, role, answer, sources, getattr(model, "model", None),
-                             round((time.monotonic() - started) * 1000))
+            target, role, _ = job
+            for attempt in range(1, reply_worker.MAX_ATTEMPTS + 1):
+                if stop.is_set():
+                    return
+                try:
+                    reply_worker.process_reply(store, target, role, load_model, attempt)
+                except reply_worker.TemporaryModelError:
+                    if stop.wait(reply_worker.retry_delay(attempt)):
+                        return
+                else:
+                    break
 
     @asynccontextmanager
     async def lifespan(app):

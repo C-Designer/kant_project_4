@@ -1,14 +1,17 @@
 """게시판 학습 검색기 연결(learned.py, ReplyModel의 RAG_RETRIEVER) 테스트. 모델 없이 돈다.
 실제 검색 결과가 실험 기록과 같은지는 GPU 점검으로 따로 본다. Windows에서는 python -X utf8 -m pytest로 돌린다."""
 
+import logging
 from pathlib import Path
 from types import SimpleNamespace
 
+import httpx
 import numpy as np
 import pytest
 import yaml
 
 from src.dead_community.rag import learned
+from src.dead_community.rag.learned_models import ModelFileError
 from src.dead_community.rag.service import ReplyModel
 
 Chunk = learned.rag_data.Chunk
@@ -143,6 +146,29 @@ def test_learned_retriever_returns_top_chunks_with_neighbors_as_documents(monkey
 
 
 # ---------------------------------------------------------------- 게시판 스위치
+
+
+def test_learned_retriever_logs_safe_startup_error_and_reraises(monkeypatch, caplog):
+    url = "https://drive.google.com/uc?id=private-id&confirm=private-token"
+    request = httpx.Request("GET", url)
+
+    def ensure_models(outputs_dir):
+        try:
+            httpx.Response(404, request=request).raise_for_status()
+        except httpx.HTTPStatusError as error:
+            raise ModelFileError(f"다운로드 실패: {error}") from error
+
+    monkeypatch.setattr(learned, "ensure_models", ensure_models)
+
+    with pytest.raises(ModelFileError, match="private-token"):
+        learned.load_learned_retriever(tokenizer=None)
+
+    records = [record for record in caplog.records if record.name == "dead_community.rag"]
+    record, = records
+    assert record.levelno == logging.ERROR
+    assert record.getMessage() == "학습 검색기를 켜지 못했다: ModelFileError"
+    assert record.args == ("ModelFileError",)
+    assert record.exc_info is None
 
 
 def test_reply_model_switches_to_learned_retriever_when_env_says_learned(monkeypatch):

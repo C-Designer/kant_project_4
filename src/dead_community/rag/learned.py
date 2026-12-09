@@ -4,6 +4,7 @@ BM25·학습 임베딩 RRF → 학습 리랭커 → 1단계 순위와 RRF → �
 import hashlib
 import importlib
 import json
+import logging
 from pathlib import Path
 from typing import Any
 
@@ -65,8 +66,10 @@ def load_learned_retriever(
         ensure_models(outputs_dir)
         return _build_learned_retriever(tokenizer, outputs_dir)
     except Exception as error:
-        # 게시판 작업자는 예외를 기록하지 않고 답글 실패로만 남긴다. 원인은 여기서 찍는다.
-        print(f"학습 검색기를 켜지 못했다: {error!r}", flush=True)
+        # 모델 다운로드 오류의 메시지에는 요청 URL이 들어갈 수 있다.
+        logging.getLogger("dead_community.rag").error(
+            "학습 검색기를 켜지 못했다: %s", type(error).__name__
+        )
         raise
 
 
@@ -86,7 +89,7 @@ def _build_learned_retriever(
     resources._dense_retrievers[dense_key] = _build_tuned_dense(
         settings, index_texts, outputs_dir
     )
-    # 첫 질문 때 올리면 실패 원인이 load_learned_retriever의 print를 거치지 않는다.
+    # 첫 질문 때 올리면 실패 원인이 load_learned_retriever에서 기록되지 않는다.
     resources.get_bm25(run_spec.is_contextual)
     resources.get_reranker()
     return LearnedRetriever(run_spec=run_spec, resources=resources)
