@@ -36,7 +36,7 @@ ALLOWED = frozenset({
 
 
 def _retrieve_dev():
-    prompt = yaml.safe_load(Path("prompts/community.yaml").read_text())
+    prompt = yaml.safe_load(Path("prompts/community.yaml").read_text(encoding="utf-8"))
     with pytest.MonkeyPatch.context() as mp:
         mp.setenv("RAG_RETRIEVER", "bm25")
         mp.delenv("LANGFUSE_PUBLIC_KEY", raising=False)
@@ -102,7 +102,7 @@ def test_pack_output_matches_golden(dev_retrievals):
 
 def test_pack_trims_thread_and_evidence_to_fit_budget():
     model = object.__new__(ReplyModel)
-    model.prompt = yaml.safe_load(Path("prompts/community.yaml").read_text())
+    model.prompt = yaml.safe_load(Path("prompts/community.yaml").read_text(encoding="utf-8"))
     # 토크나이저 대신 사용자 메시지의 글자 수로 길이 제한을 재현한다.
     model.inputs = SimpleNamespace(length=lambda messages: len(messages[1]["content"]), cap=800)
     head, middle, tail = "a" * 100, "b" * 100, "c" * 100
