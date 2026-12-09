@@ -270,3 +270,55 @@ def test_dpo_step_loss_and_grad_scale_matches_finite_diff():
     loss_rm, *_ = td.dpo_step_loss_and_grad_scale(pi_c, pi_r - eps, ref_c, ref_r, beta=beta)
     fd_r = (loss_rp - loss_rm) / (2 * eps)
     assert math.isclose(-gs, fd_r, rel_tol=1e-6)
+
+
+def test_pair_filter_tv2_gold_fallback_remaps_citation():
+    pf = _load("pair_filter")
+
+    inp = {
+        "id": "train:99",
+        "doc_id": "doc:99",
+        "persona": "short_anon",
+        "scored": True,
+        "question": "위원회는 어떻게 구성해?",
+        "answer_text": "국회 추천 8인과 위원장 지명 1인",
+        "gold_sid": "S4",
+        "messages": [
+            {"role": "system", "content": "sys"},
+            {
+                "role": "user",
+                "content": json.dumps(
+                    {
+                        "post": "위원회는 어떻게 구성해?",
+                        "target": "위원회는 어떻게 구성해?",
+                        "parent": None,
+                        "recent": [],
+                        "evidence": [
+                            {"id": "S1", "title": "개요", "text": "임기는 3년으로 한다."},
+                            {"id": "S2", "title": "배경", "text": "법안을 발의하였다."},
+                            {"id": "S3", "title": "예산", "text": "예산안을 편성한다."},
+                            {"id": "S4", "title": "구성", "text": "위원회는 국회 추천 8인과 위원장 지명 1인으로 구성한다."},
+                        ],
+                    },
+                    ensure_ascii=False,
+                ),
+            },
+        ],
+    }
+    # on-policy 후보는 모두 틀림 (chosen 없음, rejected만 있음)
+    cands = [
+        {
+            "id": "train:99",
+            "candidates": [
+                {"text": "결론: 임기는 3년으로 정해짐, 개간단 [S1]", "finish_reason": "stop"},
+            ],
+        }
+    ]
+    # tone_tv2_train.jsonl에서는 [S2]였으나 현재 입력에서는 gold_sid=S4인 경우
+    tv2_gold = {"train:99": "결론: 국회 추천 8인과 위원장 지명 1인으로 구성함, 개간단 [S2]"}
+    pairs, summary = pf.build_pairs_from_candidates([inp], cands, tv2_gold_by_id=tv2_gold)
+    assert len(pairs) == 1
+    assert pairs[0]["source"] == "tv2_gold_fallback"
+    assert "[S4]" in pairs[0]["chosen"][0]["content"]
+    assert "[S2]" not in pairs[0]["chosen"][0]["content"]
+    assert summary["stats"]["paired_tv2_gold_fallback"] == 1

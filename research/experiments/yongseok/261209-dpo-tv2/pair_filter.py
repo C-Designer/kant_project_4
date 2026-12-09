@@ -271,7 +271,8 @@ def build_pairs_from_candidates(
             chosen_pool.sort(key=lambda s: (-int(s["exact_hit"]), -s["recall"], s["len"]))
             chosen_item = chosen_pool[0]
         elif tv2_gold_by_id and qid in tv2_gold_by_id:
-            gold_ans = tv2_gold_by_id[qid].strip()
+            # tone_tv2_train.jsonl은 별도 방해 지문 셔플을 썼으므로 인용 번호를 현재 입력의 gold_sid로 맞춘다.
+            gold_ans = CIT_RE.sub(f"[{gold_sid}]", tv2_gold_by_id[qid].strip())
             g_score = score_candidate(
                 gold_ans,
                 gold_sid=gold_sid,
