@@ -20,6 +20,7 @@ Colab L4 실행:
 from __future__ import annotations
 
 import argparse
+import functools
 import hashlib
 import json
 import math
@@ -215,6 +216,13 @@ def main() -> None:
 
     # Phase 2: 단일 어댑터 exact 2-pass DPO 학습
     FastLanguageModel.for_training(model)
+    model.enable_input_require_grads()
+    if hasattr(model, "gradient_checkpointing_enable"):
+        model.gradient_checkpointing_enable(gradient_checkpointing_kwargs={"use_reentrant": False})
+    gc_func = functools.partial(torch.utils.checkpoint.checkpoint, use_reentrant=False)
+    for mod in model.modules():
+        if getattr(mod, "gradient_checkpointing", False) and not hasattr(mod, "_gradient_checkpointing_func"):
+            mod._gradient_checkpointing_func = gc_func
     trainable_params = [p for p in model.parameters() if p.requires_grad]
     if not trainable_params:
         raise RuntimeError("학습 가능한 LoRA 파라미터가 없다.")
@@ -255,6 +263,7 @@ def main() -> None:
                 r_dev = item["rejected_ids"].to(model.device)
                 p_len = item["prompt_len"]
 
+                model.eval()
                 with torch.no_grad():
                     c0 = float(sequence_logp(model, c_dev, p_len).item())
                     r0 = float(sequence_logp(model, r_dev, p_len).item())
@@ -265,6 +274,7 @@ def main() -> None:
                     raise RuntimeError(f"Non-finite DPO loss at step {global_step + 1}: {loss}")
 
                 # 2-pass exact gradient accumulation (L4 VRAM 절반 수준 유지)
+                model.train()
                 pi_c = sequence_logp(model, c_dev, p_len)
                 ((grad_scale / accum_denom) * pi_c).backward()
                 del pi_c
