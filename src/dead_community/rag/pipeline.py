@@ -1,5 +1,5 @@
 """설정에 맞는 검색기 하나만 만든다."""
-from .bm25 import build_bm25_retriever
+from .bm25_retriever import build_bm25_retriever
 
 
 def build_retriever(settings, tokenizer):

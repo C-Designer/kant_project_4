@@ -8,12 +8,14 @@ import pytest
 import yaml
 from langchain_core.documents import Document
 
-from src.dead_community.rag import bm25, learned
+from src.dead_community.llm.client import ChatClient
+from src.dead_community.rag import bm25_retriever, learned
 from src.dead_community.rag.service import ReplyModel
 from src.dead_community.settings import Settings, get_settings
 
 ENV_NAMES = ("HF_ENDPOINT_URL", "HF_TOKEN", "SERVICE_MODEL", "RAG_RETRIEVER",
-             "LANGFUSE_PUBLIC_KEY", "LANGFUSE_SECRET_KEY", "LANGFUSE_HOST")
+             "LANGFUSE_PUBLIC_KEY", "LANGFUSE_SECRET_KEY", "LANGFUSE_HOST",
+             "DATABASE_URL", "POSTGRES_URL", "BOARD_DB", "VERCEL")
 
 
 @pytest.fixture(autouse=True)
@@ -27,16 +29,15 @@ def prompt():
     return yaml.safe_load(Path("prompts/community.yaml").read_text())
 
 
-# 이름·종류·입력을 순서대로 기록하는 가짜 Langfuse. 예: span 순서를 HEAD와 비교할 때.
+# 이름·종류·모델·입력을 순서대로 기록하는 가짜 Langfuse. 예: span 순서를 HEAD와 비교할 때.
 class FakeTracer:
     def __init__(self):
         self.events = []
 
     @contextmanager
     def start_as_current_observation(self, **fields):
-        # generation의 input(messages)은 길어서 이름만 남긴다.
-        shown = None if fields.get("as_type") == "generation" else fields.get("input")
-        self.events.append(("enter", fields["name"], fields.get("as_type"), shown))
+        self.events.append(("enter", fields["name"], fields.get("as_type"),
+                            fields.get("model"), fields.get("input")))
         yield self
         self.events.append(("exit", fields["name"]))
 
@@ -70,11 +71,36 @@ def test_empty_env_values_count_as_unset(monkeypatch):
 def test_secrets_are_not_in_settings_repr(monkeypatch):
     monkeypatch.setenv("HF_TOKEN", "hf-secret-value")
     monkeypatch.setenv("LANGFUSE_SECRET_KEY", "lf-secret-value")
+    monkeypatch.setenv("DATABASE_URL", "postgres://user:db-secret-1@host/db")
+    monkeypatch.setenv("POSTGRES_URL", "postgres://user:db-secret-2@host/db")
 
     text = repr(Settings())
 
     assert "hf-secret-value" not in text
     assert "lf-secret-value" not in text
+    assert "db-secret-1" not in text
+    assert "db-secret-2" not in text
+
+
+def test_board_database_url_prefers_database_url_over_postgres_url(monkeypatch):
+    monkeypatch.setenv("DATABASE_URL", "postgres://primary")
+    monkeypatch.setenv("POSTGRES_URL", "postgres://fallback")
+
+    assert get_settings().board_database_url == "postgres://primary"
+
+
+def test_board_database_url_falls_back_when_database_url_is_empty(monkeypatch):
+    monkeypatch.setenv("DATABASE_URL", "")
+    monkeypatch.setenv("POSTGRES_URL", "postgres://fallback")
+
+    assert get_settings().board_database_url == "postgres://fallback"
+
+
+def test_board_database_url_is_none_when_both_are_empty(monkeypatch):
+    monkeypatch.setenv("DATABASE_URL", "")
+    monkeypatch.setenv("POSTGRES_URL", "")
+
+    assert get_settings().board_database_url is None
 
 
 def test_get_settings_reads_env_at_each_call(monkeypatch):
@@ -85,7 +111,7 @@ def test_get_settings_reads_env_at_each_call(monkeypatch):
 
 def test_learned_retriever_does_not_build_bm25_index(monkeypatch, prompt):
     builds = []
-    monkeypatch.setattr(bm25, "BM25Okapi", lambda *args, **kwargs: builds.append(1))
+    monkeypatch.setattr(bm25_retriever, "BM25Okapi", lambda *args, **kwargs: builds.append(1))
     monkeypatch.setattr(learned, "load_learned_retriever", lambda tokenizer: "학습 검색기")
     monkeypatch.setenv("RAG_RETRIEVER", "learned")
 
@@ -103,6 +129,16 @@ def test_reply_model_flow_matches_recorded_head_behavior(monkeypatch, prompt):
     model.tracer = FakeTracer()
     model.retriever = StubRetriever()
     posts = []
+    bodies = []
+    packed = []
+    real_pack = model.service.pack
+
+    def recording_pack(role, context, docs):
+        result = real_pack(role, context, docs)
+        packed.append(result[0])
+        return result
+
+    model.service.pack = recording_pack
 
     class Response:
         def raise_for_status(self):
@@ -113,6 +149,7 @@ def test_reply_model_flow_matches_recorded_head_behavior(monkeypatch, prompt):
 
     def post(url, **kwargs):
         body = kwargs["json"]
+        bodies.append(body)
         posts.append((url, kwargs["headers"], kwargs["timeout"], list(body),
                       {k: v for k, v in body.items() if k != "messages"}))
         return Response()
@@ -128,14 +165,17 @@ def test_reply_model_flow_matches_recorded_head_behavior(monkeypatch, prompt):
         {"id": "S2", "title": "제목2", "text": "본문2", "context_id": "C2", "cited": True}]
     assert model.retriever.queries == ["짧다 부모 댓글 원글 내용"]
     assert model.tracer.events == [
-        ("enter", "community-reply", None, "짧다"),
-        ("enter", "bm25", "retriever", "짧다 부모 댓글 원글 내용"),
+        ("enter", "community-reply", None, None, "짧다"),
+        ("enter", "bm25", "retriever", None, "짧다 부모 댓글 원글 내용"),
         ("update", {"output": [{"id": "C1", "title": "제목1"}, {"id": "C2", "title": "제목2"}]}),
         ("exit", "bm25"),
-        ("enter", "persona-reply", "generation", None),
+        ("enter", "persona-reply", "generation", "qwen3-14b-base", packed[0]),
         ("update", {"output": "답이다 [S2]"}),
         ("exit", "persona-reply"),
         ("exit", "community-reply")]
+    # 조립한 messages가 추적 입력과 요청 본문에 그대로 들어간다.
+    assert len(packed) == 1
+    assert bodies[0]["messages"] == packed[0]
     assert posts == [(
         "https://endpoint.test/v1/chat/completions", {"Authorization": "Bearer token"}, 120,
         ["model", "messages", "chat_template_kwargs", "temperature", "top_p", "seed", "max_tokens"],
@@ -191,3 +231,63 @@ def test_query_adds_parent_and_post_only_for_short_target(stub_model, target, ex
     stub_model("dry_joker", {"post": "원글 내용", "target": target, "parent": "부모 댓글", "recent": []})
 
     assert stub_model.retriever.queries == [expected_query]
+
+
+class LangfuseStub(FakeTracer):
+    instances = []
+
+    def __init__(self, **kwargs):
+        super().__init__()
+        self.kwargs = kwargs
+        LangfuseStub.instances.append(self)
+
+
+@pytest.mark.parametrize("host, expected_base_url", [("https://langfuse.test", "https://langfuse.test"), ("", None)])
+def test_reply_model_builds_tracer_from_langfuse_settings(monkeypatch, prompt, host, expected_base_url):
+    monkeypatch.setenv("LANGFUSE_PUBLIC_KEY", "pk")
+    monkeypatch.setenv("LANGFUSE_SECRET_KEY", "sk")
+    monkeypatch.setenv("LANGFUSE_HOST", host)
+    monkeypatch.setattr("langfuse.Langfuse", LangfuseStub)
+    LangfuseStub.instances.clear()
+
+    model = ReplyModel(prompt)
+
+    assert LangfuseStub.instances == [model.tracer]
+    assert model.tracer.kwargs == {"base_url": expected_base_url}
+
+
+def test_reply_model_has_no_tracer_without_langfuse_keys(prompt):
+    assert ReplyModel(prompt).tracer is None
+
+
+def _chat_client_with_reply(monkeypatch, content=None, error=None):
+    monkeypatch.setenv("HF_ENDPOINT_URL", "https://endpoint.test/")
+    monkeypatch.setenv("HF_TOKEN", "token")
+
+    class Response:
+        def raise_for_status(self):
+            if error:
+                raise error
+
+        def json(self):
+            return {"choices": [{"message": {"content": content}}]}
+
+    monkeypatch.setattr(httpx, "post", lambda url, **kwargs: Response())
+    config = yaml.safe_load(Path("config/generation.yaml").read_text())
+    return ChatClient("model", config)
+
+
+def test_chat_client_rejects_whitespace_only_reply(monkeypatch):
+    client = _chat_client_with_reply(monkeypatch, content="  \n ")
+
+    with pytest.raises(ValueError, match="Empty model reply"):
+        client.complete([{"role": "user", "content": "x"}])
+
+
+def test_chat_client_propagates_http_status_error(monkeypatch):
+    error = httpx.HTTPStatusError("503", request=httpx.Request("POST", "https://endpoint.test/"),
+                                  response=httpx.Response(503))
+    client = _chat_client_with_reply(monkeypatch, content="답", error=error)
+
+    with pytest.raises(httpx.HTTPStatusError):
+        client.complete([{"role": "user", "content": "x"}])

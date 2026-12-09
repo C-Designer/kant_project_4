@@ -12,8 +12,9 @@ class Settings(BaseSettings):
     service_model: str = "qwen3-14b-base"
     # bm25 또는 learned. 값 검사는 rag/pipeline.py의 build_retriever가 한다.
     rag_retriever: str = "bm25"
-    database_url: str | None = None
-    postgres_url: str | None = None
+    # 접속 문자열에 비밀번호가 들어 있어 repr에서 뺀다.
+    database_url: str | None = Field(default=None, repr=False)
+    postgres_url: str | None = Field(default=None, repr=False)
     board_db: str | None = None
     vercel: str | None = None
     langfuse_public_key: str | None = None
