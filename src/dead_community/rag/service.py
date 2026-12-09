@@ -9,7 +9,7 @@ from ..llm.client import ChatClient
 from ..prompting.packer import ContextPacker
 from ..replies.service import ReplyService
 from ..settings import get_settings
-from .bm25 import CorpusRetriever  # noqa: F401  옛 import 경로(rag.service.CorpusRetriever) 유지용
+from .bm25_retriever import CorpusRetriever  # noqa: F401  옛 import 경로(rag.service.CorpusRetriever) 유지용
 from .pipeline import build_retriever
 
 

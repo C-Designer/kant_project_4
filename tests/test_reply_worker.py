@@ -130,6 +130,7 @@ def test_permanent_load_error_fails_and_logs_one_warning(board, caplog):
 
 
 def test_http_failures_do_not_leak_private_data(board, monkeypatch, caplog):
+    caplog.set_level(logging.DEBUG)  # INFO/DEBUG 로그로 새는 것도 잡는다
     token = "tok-secret-123"
     endpoint = "secret-endpoint.example"
     marker = "private-post-marker-457"
@@ -161,6 +162,42 @@ def test_http_failures_do_not_leak_private_data(board, monkeypatch, caplog):
             assert secret not in record.getMessage()
             assert secret not in repr(record.args)
         assert record.exc_info is None
+
+
+def test_temporary_error_hides_original_exception(board):
+    target = create_post(board, body="private-post-marker")
+
+    def load_model():
+        raise httpx.ConnectTimeout("https://secret-endpoint.example")
+
+    with pytest.raises(worker.TemporaryModelError) as info:
+        worker.process_reply(board, target, "p", load_model)
+
+    # 큐 트레이스백에 httpx URL이 남지 않도록 원인 연결을 끊는다.
+    assert info.value.__cause__ is None
+    assert info.value.__suppress_context__ is True
+
+
+def test_retry_delay_schedule_is_exponential_with_cap():
+    assert [worker.retry_delay(attempt) for attempt in range(1, 6)] == [2.0, 4.0, 8.0, 16.0, 30.0]
+
+
+def test_failure_is_logged_even_if_finish_raises(board, caplog):
+    target = create_post(board)
+
+    def load_model():
+        raise ValueError("private model details")
+
+    def broken_finish(*args, **kwargs):
+        raise RuntimeError("db down")
+
+    board.finish = broken_finish
+    with pytest.raises(RuntimeError, match="db down"):
+        worker.process_reply(board, target, "p", load_model)
+
+    assert [record.getMessage() for record in caplog.records if record.name == "dead_community.replies"] == [
+        f"target={target} persona=p attempt=1 exception=ValueError",
+    ]
 
 
 def test_local_worker_fails_after_maximum_temporary_errors(board, monkeypatch, backoffs):
