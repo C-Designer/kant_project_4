@@ -128,7 +128,7 @@ loss는 10 step마다 기록됐다(드라이브 `train_log.json`). 에폭 평균
 | 학습 진행 | 완료 step 584 / max 585, epoch 2.9987. 학습 세션은 세 번이다: 2026-12-08 03:45 UTC 시작 → 05:18 재개(`checkpoint-65`만 있었음) → 10:07 재개(`checkpoint-520`까지 있었음). 마지막 세션의 학습 구간은 10:10~10:41 UTC (1,856초). Colab 런타임이 끊겨 재개했고, 끊긴 원인은 로그에 없다. 마지막 1 step이 빠진 이유는 재개 후 마지막 누적 업데이트가 빠진 것으로 추정한다(코드 경로를 보고 한 추론이고 직접 관측은 아님) |
 | 선택한 실행과 이유 | 584 step (최종 어댑터). 195 step이 dev에서 가장 낫지만, 공통 규칙 "최종 어댑터는 학습이 끝난 상태, 중간 체크포인트를 골라 쓰지 않음"에 따라 공식 값은 584 step이고 195·390 step은 참고로만 적는다 |
 | 어댑터 sha256 | 최종 `adapter`(584) `2f0b8ed297c5c08c02eaccba9d629162f64b0ce168891439dec83e3cb669e1e2` (256,976,504 bytes) · e1(195) `62ff7e62fa2a…` · e2(390) `f1db52420a5a…` |
-| 공유한 adapter 경로 | `MyDrive/dead-community/sft/member3-raft-tv2_backup/adapter`. Hub에는 올리지 않았다. 드라이브 공유 설정은 확인하지 않았다 |
+| 공유한 adapter 경로 | `MyDrive/dead-community/sft/member3-raft-tv2_backup/adapter`. 공유하지 않음. 드라이브 폴더 `dead-community/sft/member3-raft-tv2_backup/`은 소유자 김창동만 접근할 수 있고 일반 액세스는 '제한됨'이다(2026-12-09 확인). Hub에도 올리지 않았다 |
 | 학습 확인 | ☐ 대화 형식으로 바꾼 학습 예시를 다시 읽었는지: 로그에 기록 없음 ☑ step 584까지 진행, 마지막 loss 0.2226으로 유한 ☑ 새 Colab 런타임에서 세 어댑터를 불러와 재현 통과: `train:2612` 문항 기준 입력 1,767토큰, input_ids sha256 `d01b4b46aa9f7145` 일치, 출력 토큰 수(195 / 390 / 584 = 49 / 59 / 52)와 답변이 글자 단위로 일치 |
 
 ## 5. 공통 채점 결과
@@ -259,8 +259,11 @@ AI 블라인드 1차 판정에서 반복해 보인 패턴이다.
 **재현 명령**
 
 ```bash
-# 학습 (colab_tv2_backup.ipynb에서 실행. 노트북이 넘기는 인자 전체는 확인 못 함)
-python -u train_raft_sft_tv2_backup.py <노트북이 넘기는 인자> --stage
+# 학습 (출처: colab_tv2_backup.ipynb 학습 셀)
+# <단계>는 guard → check-data → load → render → lora → train → summary 순으로 한 번씩 실행한다
+python -u train_raft_sft_tv2_backup.py --config runs/tv2_backup.json --base-config runs/run01.json \
+  --data tone_tv2_backup_train.jsonl --manifest tone_tv2_backup_manifest.json \
+  --run-dir <드라이브>/dead-community/sft/member3-raft-tv2_backup --stage <단계>
 
 # dev 답 생성 (s584 · e1 · e2 각각)
 python -u -m research.evaluation.evaluation generate --split dev \
