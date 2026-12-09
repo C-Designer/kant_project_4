@@ -9,7 +9,7 @@
 | 기본 모델 / 리비전 | `unsloth/Qwen3-14B-unsloth-bnb-4bit` / `46105e245750aad3be7fd1d81c21cb03a0e438ed` |
 | 저장 형식 | **merge 없이 단일 `r=16` LoRA 어댑터 1개** (`adapter_config.json`, `adapter_model.safetensors`, `tokenizer.json`, `chat_template.jinja`) |
 | Reference 전략 | `merge` 없이 `tv2` 단일 어댑터 상태에서 `ref_logps` 사전계산(Step-0 diff 0.0 검증) + 2-pass exact DPO |
-| 상태 | DPO 1차(`run-r1`) 학습·단일 `r=16` 어댑터 저장 완료 · `dev 315` 답변 생성 대기 |
+| 상태 | `run-r1` 학습 · 복원 검증 · `dev 315` · `test 100` (`tv2` vs `tv2-dpo`) 완료 (사람 최종 검수 대기) |
 
 ## 1. 가설과 선호쌍 설계
 
@@ -39,6 +39,21 @@
 | Step-0 로짓 차이 | `0.000000` (`tv2` `ref_logps` 사전계산) |
 | DPO 학습 스텝 / 최종 loss | `20/20 step`, `loss 0.6877`, `margin +0.0110`, `acc 0.67` (`grad_accum=4, lr=5e-6, beta=0.1, 1 epoch`) |
 | 어댑터 sha256 (`run-r1`) | `da6725aa2670be39ad6eab87e4a7194437e268af637e6f32f2d3791427f31f70` (`r=16`) |
-| 제출 HF Hub 브랜치 / 40자리 SHA | _(기록)_ |
-| 새 Colab 복원 일치 여부 | _(기록)_ |
-| dev 315 비교 (기본 / `tv2` / `tv2-dpo`) | _(기록)_ |
+| 제출 HF Hub 브랜치 / 40자리 SHA | 시연 모델 최종 확정 후 업로드 (현재 Drive 어댑터 보관) |
+| 새 Colab 복원 일치 여부 | `일치=True` (`comparison_sample.json`, `input_tokens=2174`) |
+| `dev 315` 파일 (`dev-gold.jsonl` `77160923…`) | `dev-dpo-tv2.jsonl` (`315/315`) · sha256: `9936474c847f99496cdff51dc3154a6c69427b111c52c836b16c1b33a75f4285` |
+| `test 100` 파일 (`final-gold.jsonl` `4f21d935…`) | `test-dpo-tv2.jsonl` (`100/100`) · sha256: `7baeec3a5ee994884a5d5f38786733bfe88b9fab386494971def013b27f430f3` / `test-tv2.jsonl` (`100/100`) · sha256: `d445ca86e19519511fd54c571ec1d607c9323d681ca706cbdfa1524250219afd` |
+
+### 규칙 기반 대리 지표 비교 (`pair_filter.py` 기준, 사람 최종 판정 전)
+
+| 분할 | 모델 | 말투 | `[S1]` 인용 | 정답 재현율≥0.70 / 일치 | 미근거 숫자 | 종합 통과(`is_good_chosen`) | 빈 답 / 잘림 |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| `dev 315` | `dev-base` | 193/315 (61.3%) | 237/237 | 118/237 (49.8%) | 2/237 | 66/237 (27.8%) | 0 / 0 |
+| `dev 315` | `tv2-dpo` (`run-r1`) | 315/315 (100.0%) | 236/237 | 198/237 (83.5%) | 0/237 | 197/237 (83.1%) | 0 / 1 |
+| `test 100` | `tv2` (SFT 확정본) | 100/100 (100.0%) | 75/75 | 62/75 (82.7%) | 0/75 | 62/75 (82.7%) | 0 / 0 |
+| `test 100` | `tv2-dpo` (`run-r1`) | 100/100 (100.0%) | 75/75 | 63/75 (84.0%) | 0/75 | 63/75 (84.0%) | 0 / 0 |
+
+- `test 100` 응답 변화: 전체 `44/100`문항(채점 대상 `36/75`문항)에서 `tv2`와 다른 답변 생성 (`missing_answer_core` `9 → 8`건 감소).
+- 대표 변화 사례:
+  - `test:1715` (`curious_newbie`, 정답 `1997년 상하원 의회를 통해`): `tv2`는 연도 `1997년` 누락(`recall 0.5833`) → `tv2-dpo`는 `1997년 상하원 의회를 통해`까지 포함(`recall 1.0`).
+  - `test:1110` (`short_anon`, 정답 `지속적으로 관련 기록을 조사･연구하고 수집하는 작업을 진행`): `tv2`(`recall 0.75`) → `tv2-dpo`(`recall 1.0`).
