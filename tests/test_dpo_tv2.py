@@ -1,0 +1,159 @@
+"""Tests for the wonho tv2 -> DPO input builder, pair filter, sharding, and single-adapter validator."""
+
+from __future__ import annotations
+
+import importlib.util
+import json
+from pathlib import Path
+
+import pytest
+
+EXP_DIR = Path("research/experiments/yongseok/261209-dpo-tv2")
+
+
+def _load(name: str):
+    spec = importlib.util.spec_from_file_location(name, EXP_DIR / f"{name}.py")
+    module = importlib.util.module_from_spec(spec)
+    assert spec.loader is not None
+    spec.loader.exec_module(module)
+    return module
+
+
+def test_build_dpo_inputs_train_only_and_excludes_unscored():
+    mod = _load("build_dpo_inputs")
+    rows, summary = mod.build_dpo_input_rows(gold_only=False, max_distractors=3, token_counter=None)
+
+    # 1,658 공용 train 중 dry_joker·claim_checker(414) 제외 -> 1,244문항
+    assert len(rows) == 1244
+    assert summary["total_rows"] == 1244
+    assert all(r["scored"] is True for r in rows)
+    assert all(r["persona"] not in ("dry_joker", "claim_checker") for r in rows)
+    assert set(summary["persona_counts"]) == {
+        "short_anon",
+        "source_regular",
+        "notice_regular",
+        "curious_newbie",
+        "thread_keeper",
+        "lurker",
+    }
+
+    # dev/final 문항·문서 누수 0건 검증
+    from scripts.freeze_splits import read_rows
+
+    forbidden_qids = {r["question_id"] for r in read_rows(mod.DEV_SPLIT)} | {
+        r["question_id"] for r in read_rows(mod.FINAL_SPLIT)
+    }
+    forbidden_docs = {r["doc_id"] for r in read_rows(mod.DEV_SPLIT)} | {
+        r["doc_id"] for r in read_rows(mod.FINAL_SPLIT)
+    }
+    for row in rows:
+        assert row["id"] not in forbidden_qids
+        assert row["doc_id"] not in forbidden_docs
+        payload = json.loads(row["messages"][1]["content"])
+        sids = [e["id"] for e in payload["evidence"]]
+        assert row["gold_sid"] in sids
+        assert 1 <= len(sids) <= 4
+
+
+def test_pair_filter_accepts_factual_contrast_and_rejects_style_only():
+    pf = _load("pair_filter")
+
+    inp = {
+        "id": "train:1",
+        "doc_id": "doc:1",
+        "persona": "short_anon",
+        "scored": True,
+        "question": "위원장은 어떤 방식으로 뽑아?",
+        "answer_text": "위원 중에서 호선한다",
+        "gold_sid": "S2",
+        "messages": [
+            {"role": "system", "content": "sys"},
+            {
+                "role": "user",
+                "content": json.dumps(
+                    {
+                        "post": "위원장은 어떤 방식으로 뽑아?",
+                        "target": "위원장은 어떤 방식으로 뽑아?",
+                        "parent": None,
+                        "recent": [],
+                        "evidence": [
+                            {"id": "S1", "title": "개정안", "text": "위원은 정개특위 추천 8인과 중앙선관위원장 지명 1인으로 구성한다."},
+                            {"id": "S2", "title": "개정안", "text": "위원장은 위원 중에서 호선한다. 임기는 3년이다."},
+                        ],
+                    },
+                    ensure_ascii=False,
+                ),
+            },
+        ],
+    }
+
+    # 1) 사실/근거 차이가 명확한 경우 -> 정상 쌍 생성
+    cands_good = [
+        {
+            "id": "train:1",
+            "candidates": [
+                {"text": "위원장은 위원 중에서 호선함, 그게 끝임 [S2]", "finish_reason": "stop"},
+                {"text": "중앙선관위 위원장이 직접 지명해서 뽑음 [S1]", "finish_reason": "stop"},
+            ],
+        }
+    ]
+    pairs, summary = pf.build_pairs_from_candidates([inp], cands_good)
+    assert len(pairs) == 1
+    assert pairs[0]["source"] == "on_policy"
+    assert "S2" in pairs[0]["chosen"][0]["content"]
+    assert "wrong_passage_citation" in pairs[0]["rejected_reasons"]
+
+    # 2) 둘 다 사실이 맞고 말투/표현만 다른 경우 -> 쌍 생성 금지 (발제문 5장 기준)
+    cands_style_only = [
+        {
+            "id": "train:1",
+            "candidates": [
+                {"text": "위원 중에서 호선한다고 적혀 있음 [S2]", "finish_reason": "stop"},
+                {"text": "위원장은 위원 중에서 호선하는 방식임 [S2]", "finish_reason": "stop"},
+            ],
+        }
+    ]
+    pairs2, summary2 = pf.build_pairs_from_candidates([inp], cands_style_only)
+    assert len(pairs2) == 0
+    assert summary2["stats"]["no_valid_rejected"] == 1
+
+    # 3) rejected가 합쇼체/해요체이면 말투 차이 학습 방지를 위해 제외
+    cands_formal = [
+        {
+            "id": "train:1",
+            "candidates": [
+                {"text": "위원장은 위원 중에서 호선함 [S2]", "finish_reason": "stop"},
+                {"text": "중앙선관위 위원장이 지명합니다 [S1]", "finish_reason": "stop"},
+            ],
+        }
+    ]
+    pairs3, _ = pf.build_pairs_from_candidates([inp], cands_formal)
+    assert len(pairs3) == 0
+
+
+def test_shard_splitting_covers_all_rows_without_overlap():
+    sc = _load("sample_candidates_colab")
+    rows = [{"id": f"q{i}"} for i in range(101)]
+    s0 = sc.select_shard(rows, *sc.parse_shard("0/2"))
+    s1 = sc.select_shard(rows, *sc.parse_shard("1/2"))
+    assert len(s0) == 51
+    assert len(s1) == 50
+    assert {r["id"] for r in s0}.isdisjoint({r["id"] for r in s1})
+    assert {r["id"] for r in s0} | {r["id"] for r in s1} == {r["id"] for r in rows}
+
+
+def test_validate_single_adapter_dir(tmp_path: Path):
+    td = _load("train_dpo")
+    (tmp_path / "adapter_config.json").write_text(json.dumps({"r": 16, "lora_alpha": 32}), encoding="utf-8")
+    (tmp_path / "adapter_model.safetensors").write_bytes(b"fake-weights")
+    (tmp_path / "tokenizer.json").write_text("{}", encoding="utf-8")
+    (tmp_path / "chat_template.jinja").write_text("{{ messages }}", encoding="utf-8")
+
+    info = td.validate_single_adapter_dir(tmp_path, expected_r=16)
+    assert info["r"] == 16
+    assert len(info["adapter_model_sha256"]) == 64
+
+    # reference 하위 폴더가 남아 있으면 오류
+    (tmp_path / "reference").mkdir()
+    with pytest.raises(ValueError, match="하위 어댑터 디렉터리"):
+        td.validate_single_adapter_dir(tmp_path, expected_r=16)
