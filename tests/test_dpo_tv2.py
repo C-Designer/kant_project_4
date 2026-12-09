@@ -131,6 +131,90 @@ def test_pair_filter_accepts_factual_contrast_and_rejects_style_only():
     assert len(pairs3) == 0
 
 
+def test_pair_filter_skips_paraphrase_and_conceptual_binary_digits():
+    pf = _load("pair_filter")
+
+    # 1) '협의를 통해' vs '협의해서' 단순 의역 (같은 [S4]) -> 0쌍
+    inp_para = {
+        "id": "train:45671",
+        "doc_id": "doc:p",
+        "persona": "curious_newbie",
+        "scored": True,
+        "question": "소위원회 위원장은 간사 등과 어떤 절차를 밟지?",
+        "answer_text": "협의를 통해",
+        "gold_sid": "S4",
+        "messages": [
+            {"role": "system", "content": "sys"},
+            {
+                "role": "user",
+                "content": json.dumps(
+                    {
+                        "post": "소위원회 위원장은 간사 등과 어떤 절차를 밟지?",
+                        "target": "소위원회 위원장은 간사 등과 어떤 절차를 밟지?",
+                        "parent": None,
+                        "recent": [],
+                        "evidence": [
+                            {"id": "S4", "title": "회의", "text": "소위원회 위원장은 간사와의 협의를 통해 일시를 정한다."}
+                        ],
+                    },
+                    ensure_ascii=False,
+                ),
+            },
+        ],
+    }
+    cands_para = [
+        {
+            "id": "train:45671",
+            "candidates": [
+                {"text": "간사랑 협의를 통해 정한다는 거임? [S4]", "finish_reason": "stop"},
+                {"text": "간사랑 협의해서 정한다는 거, 걍 같이 논의한다는 뜻임? [S4]", "finish_reason": "stop"},
+            ],
+        }
+    ]
+    pairs_para, _ = pf.build_pairs_from_candidates([inp_para], cands_para)
+    assert len(pairs_para) == 0
+
+    # 2) '가변수(dummy variable)로 계량화'에 개념 설명 '0과 1' 포함 -> ungrounded_number 오탐 금지 (0쌍)
+    inp_num = {
+        "id": "train:41907",
+        "doc_id": "doc:n",
+        "persona": "curious_newbie",
+        "scored": True,
+        "question": "투표참여를 분석에 이용하고자 어떤 조치를 했어?",
+        "answer_text": "가변수(dummy variable)로 계량화",
+        "gold_sid": "S3",
+        "messages": [
+            {"role": "system", "content": "sys"},
+            {
+                "role": "user",
+                "content": json.dumps(
+                    {
+                        "post": "투표참여를 분석에 이용하고자 어떤 조치를 했어?",
+                        "target": "투표참여를 분석에 이용하고자 어떤 조치를 했어?",
+                        "parent": None,
+                        "recent": [],
+                        "evidence": [
+                            {"id": "S3", "title": "설문", "text": "투표참여 여부는 가변수(dummy variable)로 계량화하였다."}
+                        ],
+                    },
+                    ensure_ascii=False,
+                ),
+            },
+        ],
+    }
+    cands_num = [
+        {
+            "id": "train:41907",
+            "candidates": [
+                {"text": "투표참여 가변수(dummy variable)로 계량화한다는 게 숫자로 바꿔서 분석했다는 거 맞음? [S3]", "finish_reason": "stop"},
+                {"text": "투표참여가 dummy variable로 계량화되었다는 게 0과 1로 바꿔서 분석했다는 거 맞냐? [S3]", "finish_reason": "stop"},
+            ],
+        }
+    ]
+    pairs_num, _ = pf.build_pairs_from_candidates([inp_num], cands_num)
+    assert len(pairs_num) == 0
+
+
 def test_shard_splitting_covers_all_rows_without_overlap():
     sc = _load("sample_candidates_colab")
     rows = [{"id": f"q{i}"} for i in range(101)]

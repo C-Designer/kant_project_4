@@ -68,6 +68,44 @@ def is_formal_style(text: str) -> bool:
     return bool(FORMAL_END_RE.search(stripped))
 
 
+def _strip_parens(text: str) -> str:
+    return re.sub(r"\([^)]*\)", " ", text)
+
+
+def _content_words(text: str) -> set[str]:
+    """2글자 이상 한글/영문 핵심 어절 토큰을 뽑는다(단순 조사·의역 오탐 방지용)."""
+    words = re.findall(r"[가-힣a-z]{2,}", _strip_parens(text).lower())
+    stop = {
+        "통해",
+        "통하여",
+        "위해",
+        "위하여",
+        "대한",
+        "대해",
+        "관한",
+        "관해",
+        "따라",
+        "따른",
+        "의해",
+        "의하여",
+        "하는",
+        "되는",
+        "있는",
+        "없는",
+    }
+    return {w for w in words if w not in stop}
+
+
+def _has_paraphrase_overlap(answer: str, reference: str) -> bool:
+    """정답 구절의 핵심 어절(또는 앞 2글자 어근)이 답에 상당 부분 포함돼 있으면 단순 의역으로 본다."""
+    ref_words = _content_words(reference)
+    if not ref_words:
+        return False
+    ans_norm = _norm_chars(answer)
+    hits = sum(1 for w in ref_words if w[:2] in ans_norm)
+    return (hits / len(ref_words)) >= 0.5
+
+
 def score_candidate(
     text: str,
     *,
@@ -101,18 +139,24 @@ def score_candidate(
     cits = extract_citations(ans)
     cit_set = set(cits)
 
-    recall = answer_recall(ans, reference)
+    # 괄호 부가설명(예: '(제17799호, 2021.12.시행 예정)')을 뺀 핵심 정답 기준 재현율도 함께 계산
+    recall = max(answer_recall(ans, reference), answer_recall(ans, _strip_parens(reference)))
     exact_hit = _norm_chars(reference) in _norm_chars(ans) if _norm_chars(reference) else False
 
     ans_nums = extract_numbers(ans)
     allowed_nums = extract_numbers(gold_context + " " + question)
-    ungrounded_nums = sorted(ans_nums - allowed_nums)
+    # 단순 개념 설명 숫자('0', '1' 단독)는 오탐 방지를 위해 제외
+    ungrounded_nums = sorted(n for n in (ans_nums - allowed_nums) if n not in {"0", "1"})
 
     # 사실/근거 이슈 판별 (chosen vs rejected 구분 기준)
     if NOT_FOUND_RE.search(ans):
         factual_issues.append("false_not_found")
     if not exact_hit and recall < 0.70:
-        factual_issues.append("missing_answer_core" if recall < 0.45 else "partial_answer")
+        # 의역(핵심 어근 50% 이상 포함)이면 'missing_answer_core'로 잡지 않는다.
+        if recall < 0.25 and not _has_paraphrase_overlap(ans, reference):
+            factual_issues.append("missing_answer_core")
+        else:
+            factual_issues.append("partial_answer")
     if not cits:
         factual_issues.append("missing_citation")
     else:
