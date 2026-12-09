@@ -1,11 +1,9 @@
-from types import SimpleNamespace
-
 from langchain_core.documents import Document
 
 from research.evaluation.community_inputs import ASSIGNMENTS, UNSCORED, assign, load_prompt, messages
 from research.evaluation.questions import evaluation_questions
 from scripts.freeze_splits import read_rows
-from src.dead_community.rag.service import ReplyModel
+from src.dead_community.prompting.packer import ContextPacker
 
 
 def test_frozen_persona_assignment():
@@ -21,12 +19,10 @@ def test_frozen_persona_assignment():
 
 def test_messages_match_service_assembly():
     prompt = load_prompt()
-    model = object.__new__(ReplyModel)
-    model.prompt = prompt
-    model.inputs = SimpleNamespace(length=lambda _: 1, cap=3584)
+    packer = ContextPacker(prompt, lambda _: 1, 3584)
     question = evaluation_questions("dev")[0]["question"]
     context = {"post": question, "target": question, "parent": None, "recent": []}
     passage = Document(page_content="정답 지문", metadata={"title": "문서 제목", "id": "doc"})
     for role in prompt["personas"]:
-        expected, _ = model.pack(role, context, [passage])
+        expected, _ = packer.pack(role, context, [passage])
         assert messages(prompt, role, question, [("문서 제목", "정답 지문")]) == expected

@@ -19,6 +19,7 @@ from langchain_core.documents import Document
 
 from research.evaluation.questions import evaluation_questions
 from scripts.freeze_splits import read_rows
+from src.dead_community.prompting.packer import ContextPacker
 from src.dead_community.rag.service import ReplyModel
 
 DEV = Path("research/evaluation/dev")
@@ -99,10 +100,9 @@ def test_pack_output_matches_golden(dev_retrievals):
 
 
 def test_pack_trims_thread_and_evidence_to_fit_budget():
-    model = object.__new__(ReplyModel)
-    model.prompt = yaml.safe_load(Path("prompts/community.yaml").read_text(encoding="utf-8"))
+    prompt = yaml.safe_load(Path("prompts/community.yaml").read_text(encoding="utf-8"))
     # 토크나이저 대신 사용자 메시지의 글자 수로 길이 제한을 재현한다.
-    model.inputs = SimpleNamespace(length=lambda messages: len(messages[1]["content"]), cap=800)
+    packer = ContextPacker(prompt, lambda messages: len(messages[1]["content"]), 800)
     head, middle, tail = "a" * 100, "b" * 100, "c" * 100
     thread = {
         "post": head + middle + tail,
@@ -113,7 +113,7 @@ def test_pack_trims_thread_and_evidence_to_fit_budget():
     chunk = "0123456789" * 100
     doc = Document(page_content=chunk, metadata={"id": "doc", "title": "문서"})
 
-    messages, evidence = model.pack("dry_joker", thread, [doc])
+    messages, evidence = packer.pack("dry_joker", thread, [doc])
 
     assert json.loads(messages[1]["content"]) == dict(
         thread, post=head + "…" + tail, recent=[], evidence=evidence
@@ -121,7 +121,38 @@ def test_pack_trims_thread_and_evidence_to_fit_budget():
     snippet, = evidence
     assert 0 < len(snippet["text"]) < len(chunk)
     assert snippet["text"] == chunk[:len(snippet["text"])]
-    assert model.inputs.length(messages) == model.inputs.cap
+    assert packer.length(messages) == packer.cap
+
+
+def test_reply_model_pack_delegates_to_context_packer():
+    # 동결 실험은 self.prompt와 self.inputs만 가진 객체로 ReplyModel.pack을 부른다.
+    prompt = yaml.safe_load(Path("prompts/community.yaml").read_text(encoding="utf-8"))
+
+    def length(messages):
+        return len(messages[1]["content"])
+
+    def double_length(messages):
+        return 2 * length(messages)
+
+    def stand_in(length, cap):
+        return SimpleNamespace(prompt=prompt, inputs=SimpleNamespace(length=length, cap=cap))
+
+    thread = {"post": "글", "target": "질문", "parent": None, "recent": ["댓글"]}
+    # 근거가 길어서 (length, 800)에서는 실제로 잘리고, (length, 1500)에서는 그대로 들어간다.
+    doc = Document(page_content="근거" * 500, metadata={"id": "doc", "title": "문서"})
+
+    result = {}
+    for name, fn, cap in (("small", length, 800), ("large", length, 1500), ("double", double_length, 1500)):
+        result[name] = ReplyModel.pack(stand_in(fn, cap), "dry_joker", thread, [doc])
+        # 위임 결과가 ContextPacker를 직접 부른 결과와 같다.
+        assert result[name] == ContextPacker(prompt, fn, cap).pack("dry_joker", thread, [doc])
+
+    assert len(result["small"][1][0]["text"]) < len(doc.page_content)  # 한도 800: 잘림
+    assert result["large"][1][0]["text"] == doc.page_content  # 한도 1500: 안 잘림
+    # cap이 다르면 결과가 다르다: self.inputs.cap이 그대로 전달된다.
+    assert result["small"] != result["large"]
+    # length가 다르면 같은 cap에서도 결과가 다르다: self.inputs.length가 그대로 전달된다.
+    assert result["double"] != result["large"]
 
 
 def write_golden():
