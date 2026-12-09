@@ -9,7 +9,7 @@
 | 담당 | 김창동 (검증·평가) · 학습 설계: 유원호 · 팀원 3 |
 | 방법 | RAFT (정답 지문 + 같은 문서 방해 지문으로 학습) + 페르소나 커뮤니티체 정답. 원 설계는 [유원호 RAFT 스펙](../../wonho/261207-raft-tv2/research-spec-v2.md) |
 | 실험 ID | `changdong/261209-raft-tv2_backup-eval` |
-| 학습 설정의 실험 ID | `wonho/<YYMMDD>-raft-tv2_backup` (`config.json` 기록). 이 문서가 평가한 학습 실행과 같은 실행이다 |
+| 학습 설정의 실험 ID | `wonho/<YYMMDD>-raft-tv2_backup`. `config.json`과 `run_definition.json`에 이 자리표시자가 그대로 기록돼 있다(출처 메모: '날짜는 실행하는 날 채움 (미정)'). 날짜가 채워지지 않은 채 실행됐다. 이 문서가 평가한 학습 실행과 같은 실행이다 |
 | 드라이브 폴더 | 학습 `MyDrive/dead-community/sft/member3-raft-tv2_backup/` · 평가 결과 `MyDrive/dead-community/eval/member3-raft/tv2_backup/dev_{s584,e1,e2}/` |
 | 설계 커밋 | 없음 (사후 정리, 7절 참고) |
 | 상태 | dev 비교까지 (AI 블라인드 1차). test는 열지 않음: 백업 실행이라 test 대상이 아니다 |
@@ -104,7 +104,7 @@
 | 코드 | 데이터 생성 코드 경로는 원호님 개인 저장소(`ho-yu/demo` `raft/`)로 추정되며 확인 못 함. 학습 `train_raft_sft_tv2_backup.py` (노트북 `colab_tv2_backup.ipynb`) |
 | train | `tone_tv2_backup_train.jsonl` 1,554/1,658행, sha256 `5e031be9c822da7c72448e7bbedd8b4401cf8f1a7824f4595bb71bc327d12ff2`. 입력 토큰 p50 1,361 · 평균 1,463 · 최대 3,481. 정답(loss) 토큰 평균 50 · 최대 82 |
 | manifest | `tone_tv2_backup_manifest.json` sha256 `cd2cbf01…` · 학습 내용 sha256 `ac3f5bf4…` |
-| 정답 재작성 | 채점 6종 1,243행 Codex 재작성, dry_joker 207 + claim_checker 104 = 311행 tv2 정답 그대로. writer_guide `8e323c5f…`, check_tv2 `219ddc4c…`. 검사 통과 수는 확인 필요 |
+| 정답 재작성 | 채점 6종 1,243행 Codex 재작성, dry_joker 207 + claim_checker 104 = 311행 tv2 정답 그대로. writer_guide `8e323c5f…`, check_tv2 `219ddc4c…`. 검사 통과 수는 확인 필요. manifest에 `fail_scored: "stop"` 설정이 있다. 통과 수 자체는 manifest와 로그에 없다 |
 | 만들 수 없는 문항 | 104행. ① claim_checker 103행: 같은 문서에 다른 지문이 없어 다른 지문을 인용해 반박하는 정답을 만들 수 없음 (사유 코드 `claim_checker:no_other_passage_in_t2`) ② 입력 3,584토큰 초과 1행(자르지 않고 뺌). 출처: `member3-raft-tv2_backup_log.jsonl`의 data 단계, `tone_tv2_backup_manifest.json`의 `excluded` |
 | dev 시험지 | `raft_dev_sheet.jsonl` 315행(채점 237), sha256 `31749989f5a0814b818bb6e155d35fac2bc1bfc86a32665a39c9279e55d76aeb`. 드라이브 `01_KANT_LLM/프로젝트/04/test/`. evidence는 문항당 2~4개(정답 지문 + 방해 지문 1~3). 채점 237문항 기준 2개 80 · 3개 87 · 4개 70 |
 | test 시험지 | 열지 않음 |
@@ -236,6 +236,9 @@ AI 블라인드 1차 판정에서 반복해 보인 패턴이다.
 | 정답 구절이 그대로 들어간 답 /237 | 151 | 122 | 124 | 156 |
 
 - **과적합이다.** train loss는 에폭 안에서는 거의 평평하고(100 step 1.08 → 190 step 1.03) 에폭 경계에서만 크게 떨어진다(190 step 1.03 → 210 step 0.75, 390 step 0.63 → 400 step 0.40). 같은 데이터를 다시 볼 때만 loss가 내려가는 모양이다. 390 → 584 step 사이에는 dev loss가 비채점 78문항(1.098 → 1.338)과 채점 237문항(1.7006 → 2.2502) 모두 올랐다.
+  - 문항별로 보면 채점 237문항은 390 → 584 step 사이 237문항 모두 loss가 올랐다(문항 단순 평균 +0.555, 가장 적게 오른 문항 +0.05). 195 → 390 step은 201문항이 오르고 36문항이 내렸고(평균 +0.130), 195 → 584 step은 236문항이 오르고 1문항이 내렸다(평균 +0.684).
+  - 비채점 78문항은 195 → 390 step에 30문항이 오르고 48문항이 내렸고, 390 → 584 step에 75문항이 오르고 3문항이 내렸다.
+  - 출처: 드라이브 평가 결과 `dev-tone_v2-tv2_backup_{e1,e2,s584}.json`의 `question_losses`(문항별 loss). 평균 변화는 문항 단순 평균이고 위 표의 loss는 토큰 가중 평균이라, 표 값의 차이와 조금 다르다.
 - **최적화가 멈춘 것은 아니다.** train loss는 0.22까지 계속 내려갔다.
 - **말투 하락은 에폭보다 학습 정답에서 온 것으로 보인다.** 다시 쓴 정답에서 페르소나 행동이 크게 줄었다(키워드로 센 근사치, tv2 정답 → tv2_backup 정답): thread_keeper 원래 질문으로 돌림 90% → 3% · curious_newbie 되묻기 97% → 9% · short_anon 한 문장 68% → 1% · source_regular 인용 표시 98% → 51% · notice_regular 읽을 곳 짚기 96% → 76%. 페르소나별 dev 말투 통과는 아래와 같다.
 
