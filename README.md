@@ -76,6 +76,8 @@ uv run --group data-prep uvicorn src.dead_community.app:app --host 127.0.0.1 --p
 
 브라우저에서 [로컬 게시판](http://127.0.0.1:8764)을 엽니다. SQLite 기본 경로는 `outputs/community/board.sqlite3`이며 `BOARD_DB`로 바꿀 수 있습니다. 이 로컬 구성은 앱 프로세스와 생성 작업자를 하나씩 사용합니다. 작성 후 답글이 순차적으로 나타납니다. 생성 실패 시 작성한 브라우저에서 실패한 답글을 재시도할 수 있습니다. RAG 호출과 추적에는 글 본문·대화·검색 지문을 사용합니다. 팀 Langfuse 키와 호스트를 설정하면 검색 및 생성 span을 기록합니다.
 
+로컬 생성 작업자는 연결 오류나 HTTP 429·502·503·504가 발생하면 2초, 4초, 8초, 16초 간격으로 최대 5회 시도합니다. 재시도 중인 답글은 대기 상태로 표시되고 뒤에 쌓인 답글도 해당 작업이 끝날 때까지 기다립니다. 시도가 실패할 때마다 대상 ID, 페르소나 ID, 시도 번호, 예외 클래스 이름, 해당하는 경우 HTTP 상태 코드를 경고 로그 한 줄에 기록합니다. 로컬과 Vercel에서 기록하는 답글 생성 시간에는 해당 시도의 모델 초기화 시간이 포함됩니다.
+
 ### 학습 검색기로 실행
 
 `.env`에 `RAG_RETRIEVER=learned`를 넣으면 BM25 대신 [학습한 임베딩·리랭커 검색](research/experiments/jeongro/261208-learned-rag/README.md)(dev Hit@5 310/315)으로 지문을 찾습니다. `bm25`로 되돌리면 원래 검색입니다. 학습 모델 두 개(약 4.8GB)는 첫 답글을 만들 때 구글 드라이브에서 한 번 받아 `outputs/rag/jeongro-261208-learned-rag/`에 풀고, 가중치 sha256을 test100 동결 값과 대조합니다. torch 등 검색 모델 패키지는 팀 환경과 판이 달라 실행할 때만 덧붙이므로 `uv.lock`은 바뀌지 않습니다. `-X utf8`은 Windows에서 설정 파일을 UTF-8로 읽게 합니다.
@@ -84,7 +86,7 @@ uv run --group data-prep uvicorn src.dead_community.app:app --host 127.0.0.1 --p
 uv run --group data-prep --with-requirements src/dead_community/rag/learned-requirements.txt python -X utf8 -m uvicorn src.dead_community.app:app --host 127.0.0.1 --port 8764 --workers 1 --no-access-log
 ```
 
-첫 실행은 torch(Windows 약 3.5GB)와 모델을 받느라 오래 걸립니다. GPU가 없으면 답글마다 리랭커가 수십 초 걸릴 수 있습니다(추정). 모델을 켜지 못하면 터미널에 `학습 검색기를 켜지 못했다`와 원인이 찍히고 답글은 실패로 남습니다.
+첫 실행은 torch(Windows 약 3.5GB)와 모델을 받느라 오래 걸립니다. GPU가 없으면 답글마다 리랭커가 수십 초 걸릴 수 있습니다(추정). 모델을 켜지 못하면 오류 로그에 `학습 검색기를 켜지 못했다`와 예외 클래스 이름이 남고 답글 작업은 실패로 처리됩니다.
 
 학습 모델은 [Qwen3-Embedding-0.6B](https://huggingface.co/Qwen/Qwen3-Embedding-0.6B)·[Qwen3-Reranker-0.6B](https://huggingface.co/Qwen/Qwen3-Reranker-0.6B)(Apache-2.0)를 [finance-legal-mrc 파생 데이터](data/datasets/finance-legal-mrc/README.md)(CC BY-SA 4.0)의 train 분할로 학습했습니다.
 
