@@ -13,8 +13,10 @@ from langchain_core.documents import Document
 from langchain_core.retrievers import BaseRetriever
 from rank_bm25 import BM25Okapi
 
-from research.evaluation.run_dev import Inputs, chunks, terms
-from scripts.freeze_splits import DATA, read_rows
+from ..corpus.chunking import chunks
+from ..corpus.loading import DATA, read_rows
+from ..corpus.tokenizer import ServiceTokenizer
+from .bm25 import terms
 
 
 class CorpusRetriever(BaseRetriever):
@@ -33,7 +35,7 @@ class ReplyModel:
         self.config = yaml.safe_load(Path("config/generation.yaml").read_text())
         self.budget = self.config["service_context"]
         self.model = os.getenv("SERVICE_MODEL") or "qwen3-14b-base"
-        self.inputs = Inputs()
+        self.inputs = ServiceTokenizer()
         # Same input/output budget the team's SFT comparison evaluates with (config/generation.yaml).
         self.inputs.cap = self.budget["max_input_tokens"]
         documents = []

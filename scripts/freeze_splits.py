@@ -5,12 +5,7 @@ from pathlib import Path
 
 from scripts.check_splits import check
 from scripts.select_final import select_final
-
-DATA = Path("data/datasets/finance-legal-mrc")
-
-
-def read_rows(path):
-    return [json.loads(line) for line in path.read_text().splitlines()]
+from src.dead_community.corpus.loading import DATA, read_rows  # research/와 tests/가 여기서 import하므로 옛 경로 유지
 
 
 def main():
