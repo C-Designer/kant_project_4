@@ -128,7 +128,26 @@ def main() -> None:
             ).to(model.device)
             prompt_len = input_ids.shape[1]
             if prompt_len > MAX_INPUT_TOKENS:
-                raise ValueError(f"{row['id']}: 입력 {prompt_len}토큰이 한도 {MAX_INPUT_TOKENS} 초과")
+                print(
+                    f"[skip over-budget] {row['id']}: 입력 {prompt_len}토큰 > 한도 {MAX_INPUT_TOKENS} "
+                    "(자르지 않고 건너뜀)"
+                )
+                out_f.write(
+                    json.dumps(
+                        {
+                            "id": row["id"],
+                            "persona": row["persona"],
+                            "gold_sid": row["gold_sid"],
+                            "skipped": "over_budget",
+                            "input_tokens": int(prompt_len),
+                            "candidates": [],
+                        },
+                        ensure_ascii=False,
+                    )
+                    + "\n"
+                )
+                out_f.flush()
+                continue
 
             with torch.inference_mode():
                 outputs = model.generate(
