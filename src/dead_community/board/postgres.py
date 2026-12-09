@@ -1,6 +1,5 @@
 """PostgreSQL persistence for independently scaled Vercel functions."""
 import asyncio
-import os
 import re
 from contextlib import contextmanager
 from functools import lru_cache
@@ -8,6 +7,7 @@ from pathlib import Path
 
 import psycopg
 
+from ..settings import get_settings
 from .store import Board, STATS
 
 
@@ -80,7 +80,7 @@ def publish_jobs(target, roles):
 def deployed_board():
     import yaml
 
-    url = os.getenv("DATABASE_URL") or os.getenv("POSTGRES_URL")
+    url = get_settings().board_database_url
     if not url:
         raise RuntimeError("Set DATABASE_URL for the deployed community board")
     return PostgresBoard(url, yaml.safe_load(Path("prompts/community.yaml").read_text())["personas"])
