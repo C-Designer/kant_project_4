@@ -44,6 +44,13 @@ class ReplyModel:
                         "id": row["context_id"], "title": row["doc_title"]}))
         self.retriever = CorpusRetriever(documents=documents, index=BM25Okapi([
             terms(d.metadata["title"] + " " + d.page_content) for d in documents]))
+        # .env의 RAG_RETRIEVER=learned면 학습한 임베딩·리랭커 검색으로 바꾼다(README 7절).
+        self.retriever_name = os.getenv("RAG_RETRIEVER") or "bm25"
+        if self.retriever_name not in ("bm25", "learned"):
+            raise ValueError("RAG_RETRIEVER must be bm25 or learned")
+        if self.retriever_name == "learned":
+            from .learned import load_learned_retriever
+            self.retriever = load_learned_retriever(self.inputs.tokenizer)
         self.tracer = None
         if os.getenv("LANGFUSE_PUBLIC_KEY") and os.getenv("LANGFUSE_SECRET_KEY"):
             from langfuse import Langfuse
@@ -107,7 +114,7 @@ class ReplyModel:
         if len(query.split()) < 6:
             query = " ".join(dict.fromkeys(s for s in (query, context["parent"], context["post"]) if s))
         with self.observe(name="community-reply", input=context["target"]):
-            with self.observe(name="bm25", as_type="retriever", input=query) as span:
+            with self.observe(name=self.retriever_name, as_type="retriever", input=query) as span:
                 docs = self.retrieve(query)
                 if span:
                     span.update(output=[d.metadata for d in docs])
