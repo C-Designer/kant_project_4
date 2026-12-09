@@ -33,9 +33,6 @@ def process_reply(board, target, role, load_model, attempt=1):
         status = exc.response.status_code if isinstance(exc, httpx.HTTPStatusError) else None
         temporary = isinstance(exc, httpx.TransportError) or status in TEMPORARY_STATUS
         should_retry = temporary and attempt < MAX_ATTEMPTS
-        if not should_retry:
-            board.finish(target, role)
-
         # No endpoint payloads, user text, or credentials in error logs.
         message = "target=%s persona=%s attempt=%s exception=%s"
         fields = (target, role, attempt, type(exc).__name__)
@@ -43,6 +40,9 @@ def process_reply(board, target, role, load_model, attempt=1):
             message += " status=%s"
             fields += (status,)
         logger.warning(message, *fields)
+        # 실패 사유를 먼저 남긴 뒤 닫는다 (finish가 예외를 내도 로그는 남는다).
+        if not should_retry:
+            board.finish(target, role)
         if should_retry:
             raise TemporaryModelError() from None
         return
