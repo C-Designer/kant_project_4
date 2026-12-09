@@ -1,11 +1,10 @@
 """Vercel Queue subscriber for durable, per-persona board replies."""
 import asyncio
 from functools import lru_cache
-from pathlib import Path
 
-import yaml
 from vercel.queue import Message, subscribe
 
+from src.dead_community.personas.catalog import load_prompt
 from src.dead_community.replies.worker import process_reply
 
 
@@ -13,7 +12,7 @@ from src.dead_community.replies.worker import process_reply
 def responder():
     from src.dead_community.rag.service import ReplyModel
 
-    return ReplyModel(yaml.safe_load(Path("prompts/community.yaml").read_text()))
+    return ReplyModel(load_prompt())
 
 
 @subscribe(topic="community-replies", max_concurrency=2, retry_after=45)

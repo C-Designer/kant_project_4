@@ -6,10 +6,16 @@
 
 ```
 src/dead_community/
-  board/                   게시글·댓글·대댓글과 비밀번호 삭제
+  app.py                   create_app: 설정·저장소·작업자 스레드·미들웨어·라우트를 조립
+  settings.py              환경 변수 설정
+  api/                     입력 모델(schemas), 브라우저 식별·속도 제한(middleware), 에러 처리(errors), 라우트(routes/)
+  board/                   게시글·댓글·대댓글과 비밀번호 삭제, DB 스키마(schema/*.sql)
   personas/                페르소나 선택과 prompts/ 지시문 조회
+  corpus/                  말뭉치 읽기·조각 나누기·토크나이저
   rag/                     검색·리랭킹·근거 구성
-  replies/                 부모 발언에 대한 AI 답글 생성
+  prompting/               모델 입력 조립(ContextPacker)
+  llm/                     모델 호출 클라이언트
+  replies/                 부모 발언에 대한 AI 답글 생성과 작업자
 research/
   training/                공통 학습 코드와 Colab 복원 노트북
   evaluation/{dev,final}/  개발·최종 평가 결과

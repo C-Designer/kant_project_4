@@ -7,6 +7,7 @@ from pathlib import Path
 
 import psycopg
 
+from ..personas.catalog import load_prompt
 from ..settings import get_settings
 from .store import Board, STATS
 
@@ -51,7 +52,7 @@ class PostgresBoard(Board):
         self.publisher = publisher or publish_jobs
         # Schema initialization must serialize concurrent cold starts.
         with self.db(True) as db:
-            db.conn.execute(Path(__file__).with_name("postgres.sql").read_text())
+            db.conn.execute(Path(__file__).parent.joinpath("schema", "postgres.sql").read_text(encoding="utf-8"))
 
     @contextmanager
     def db(self, write=False):
@@ -78,9 +79,7 @@ def publish_jobs(target, roles):
 
 @lru_cache(maxsize=1)
 def deployed_board():
-    import yaml
-
     url = get_settings().board_database_url
     if not url:
         raise RuntimeError("Set DATABASE_URL for the deployed community board")
-    return PostgresBoard(url, yaml.safe_load(Path("prompts/community.yaml").read_text())["personas"])
+    return PostgresBoard(url, load_prompt()["personas"])
