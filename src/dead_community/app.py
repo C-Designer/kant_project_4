@@ -1,7 +1,6 @@
 """Local single-worker community application."""
 import hashlib
 import ipaddress
-import os
 import re
 import secrets
 import threading
@@ -21,6 +20,7 @@ from pydantic import BaseModel, Field, field_validator
 
 from .board.store import Board, BoardError
 from .replies import worker as reply_worker
+from .settings import get_settings
 
 STATIC = Path(__file__).with_name("static")
 
@@ -113,12 +113,13 @@ def create_app(path=None, responder=None, worker=True):
     @asynccontextmanager
     async def lifespan(app):
         nonlocal store
-        remote = path is None and bool(os.getenv("VERCEL") or os.getenv("DATABASE_URL") or os.getenv("POSTGRES_URL"))
+        settings = get_settings()
+        remote = path is None and bool(settings.vercel or settings.board_database_url)
         if remote:
             from .board.postgres import deployed_board
             store = deployed_board()
         else:
-            store = Board(path or os.getenv("BOARD_DB") or "outputs/community/board.sqlite3", prompt["personas"])
+            store = Board(path or settings.board_db or "outputs/community/board.sqlite3", prompt["personas"])
         app.state.store = store
         stop.clear()
         thread = threading.Thread(target=run, daemon=True)
@@ -172,7 +173,7 @@ def create_app(path=None, responder=None, worker=True):
 
     @api.get("/api/community")
     def community():
-        return {"ai_configured": bool(os.getenv("HF_ENDPOINT_URL") and os.getenv("HF_TOKEN")),
+        return {"ai_configured": get_settings().endpoint_configured,
                 "personas": [{"id": key, "nickname": value["nickname"], "description": value.get("description", "")}
                              for key, value in prompt["personas"].items()]}
 
