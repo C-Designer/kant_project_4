@@ -27,10 +27,8 @@ DEV_COUNT = 315
 IMPORT_ROOTS = ("research", "scripts")
 IMPORT_PREFIXES = ("research.", "scripts.")
 
-# #52에서 service.py 항목을, #54에서 learned.py 항목을 삭제한다.
+# #54에서 learned.py 항목을 삭제한다.
 ALLOWED = frozenset({
-    ("src/dead_community/rag/service.py", "research.evaluation.run_dev"),
-    ("src/dead_community/rag/service.py", "scripts.freeze_splits"),
     ("src/dead_community/rag/learned.py", "research.experiments.jeongro.261208-learned-rag"),
 })
 

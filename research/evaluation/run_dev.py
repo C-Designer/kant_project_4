@@ -1,47 +1,21 @@
 """Development BM25 and gold-context inputs. Run from the repository root."""
 import argparse
-import hashlib
 import json
-import re
 from pathlib import Path
 from statistics import mean
 
 import numpy as np
 import yaml
-from jinja2.sandbox import ImmutableSandboxedEnvironment
 from rank_bm25 import BM25Okapi
-from tokenizers import Tokenizer
 
 from research.evaluation.questions import evaluation_questions
 from scripts.freeze_splits import DATA, read_rows
+from src.dead_community.corpus.chunking import chunks
+from src.dead_community.corpus.tokenizer import ServiceTokenizer
+from src.dead_community.rag.bm25 import TERM, terms  # noqa: F401  TERM은 옛 import 경로(run_dev.TERM) 유지용
 
 OUT = Path("outputs/dev-baseline")
 FINAL_OUT = Path("outputs/final-evaluation")
-TERM = re.compile(r"[가-힣]+|[a-z]+|\d+", re.I)
-
-
-def terms(text):
-    result = []
-    for word in TERM.findall(text.lower()):
-        result.append(word)
-        if "가" <= word[0] <= "힣":
-            result.extend(word[i:i+2] for i in range(len(word)-1))
-    return result
-
-
-def chunks(text, tokenizer):
-    start = 0
-    while start < len(text):
-        offsets = tokenizer.encode(text[start:], add_special_tokens=False).offsets
-        if not offsets:
-            break
-        end = start + offsets[min(256, len(offsets)) - 1][1]
-        while len(tokenizer.encode(text[start:end], add_special_tokens=False).ids) > 256:
-            end -= 1
-        if end <= start:
-            raise ValueError("Invalid token offset")
-        yield text[start:end]
-        start = end
 
 
 def input_budget(split):
@@ -50,28 +24,15 @@ def input_budget(split):
     return config[section]["max_input_tokens"]
 
 
-class Inputs:
+class Inputs(ServiceTokenizer):  # tokenizer, chat, length() live in src/dead_community/corpus/tokenizer.py
     def __init__(self, split="dev"):
-        directory = Path("outputs/qwen-tokenizer")
-        for file, expected in {
-            "tokenizer.json": "aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4",
-            "tokenizer_config.json": "5f95699c6cf42ee1e3ea6c468d6a1ad61fef4aadf5802b1b56fddbf68370a192",
-        }.items():
-            if hashlib.sha256((directory / file).read_bytes()).hexdigest() != expected:
-                raise ValueError(f"Unexpected {file}")
-        self.tokenizer = Tokenizer.from_file(str(directory / "tokenizer.json"))
-        template = json.loads((directory / "tokenizer_config.json").read_text())["chat_template"]
-        self.chat = ImmutableSandboxedEnvironment(trim_blocks=True, lstrip_blocks=True).from_string(template)
+        super().__init__()
         self.prompt = yaml.safe_load(Path("prompts/qa.yaml").read_text())
         self.cap = input_budget(split)
 
     def messages(self, question, context):
         return [{"role": "system", "content": self.prompt["system"]},
                 {"role": "user", "content": self.prompt["user"].format(question=question, context=context)}]
-
-    def length(self, messages):
-        rendered = self.chat.render(messages=messages, add_generation_prompt=True, enable_thinking=False)
-        return len(self.tokenizer.encode(rendered, add_special_tokens=False).ids)
 
     def pack(self, question, hits):
         context, kept = "", []
