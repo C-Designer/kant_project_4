@@ -3,7 +3,8 @@
 experiment_id: jeongro/261208-learned-rag
 author: 이정로
 common_config: config/rag-research.yaml
-common_config_sha256: bb0895ecba274521804f28e14e20ce6c02ea4a3bd3f843c758155905f4312f77
+# 실험·동결은 PR #41 판(bb0895ec…)으로 했다. main aa48365(PR #43·#44)은 선정 지표·판정기 줄만 다르고 검색값이 같아 main 값으로 맞춘다.
+common_config_sha256: 9f32243ddeec9cf0afbffb197d40fde7f06ba7fe3ed0c1bcd453c86fd0dbb879
 output_dir: outputs/rag/jeongro-261208-learned-rag
 
 # 공통 기준 5개(bm25·dense·hybrid·dense_rerank·hybrid_rerank) 다음에 돌리는 내 실행.
