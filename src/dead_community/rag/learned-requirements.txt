@@ -1,0 +1,8 @@
+# RAG_RETRIEVER=learned(학습 검색기)에만 쓴다. uv run --with-requirements로 실행할 때만 덧붙여 팀 환경(uv.lock)은 그대로다.
+# 판은 실험 jeongro/261208-learned-rag를 돌린 환경과 같다. tokenizers·huggingface-hub는 transformers 4.56.2가 받는 판으로 맞춘다.
+torch @ https://download.pytorch.org/whl/cu128/torch-2.8.0%2Bcu128-cp312-cp312-win_amd64.whl ; sys_platform == "win32"
+torch==2.8.0 ; sys_platform != "win32"
+transformers==4.56.2
+sentence-transformers==5.1.2
+tokenizers==0.22.2
+huggingface-hub==0.36.2
