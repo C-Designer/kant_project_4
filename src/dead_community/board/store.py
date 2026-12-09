@@ -7,7 +7,13 @@ import sqlite3
 from contextlib import contextmanager
 from pathlib import Path
 
-from ..replies.selection import select_reply_personas
+from ..personas.selection import select_reply_personas
+
+
+# 스키마는 schema/sqlite.sql에 있다. 마커 줄 앞은 먼저, 뒤는 ALTER TABLE 보강 뒤에 실행한다.
+BASE_SCHEMA, _, INDEX_SCHEMA = (Path(__file__).parent / "schema" / "sqlite.sql").read_text().partition("-- @@after-alter\n")
+# 예전 DB에는 없던 entries 컬럼이다. 없으면 ALTER TABLE로 더한다.
+ADDED_COLUMNS = (("model", "TEXT"), ("latency_ms", "INTEGER"), ("category", "TEXT DEFAULT 'free'"), ("tags", "TEXT"))
 
 
 class BoardError(Exception):
@@ -80,56 +86,17 @@ class Board:
         self.path.parent.mkdir(parents=True, exist_ok=True)
         self.personas = personas
         with self.db() as db:
-            db.executescript("""
-                PRAGMA journal_mode=WAL;
-                CREATE TABLE IF NOT EXISTS entries (
-                    id INTEGER PRIMARY KEY AUTOINCREMENT,
-                    post INTEGER REFERENCES entries(id) ON DELETE CASCADE,
-                    parent INTEGER REFERENCES entries(id),
-                    title TEXT, body TEXT NOT NULL, name TEXT, prefix TEXT, owner TEXT,
-                    salt BLOB, digest BLOB, persona TEXT, sources TEXT DEFAULT '[]',
-                    deleted INTEGER DEFAULT 0, created TEXT DEFAULT CURRENT_TIMESTAMP
-                );
-                CREATE INDEX IF NOT EXISTS thread ON entries(post,id);
-                CREATE INDEX IF NOT EXISTS replies ON entries(parent);
-                CREATE TABLE IF NOT EXISTS jobs (
-                    target INTEGER REFERENCES entries(id) ON DELETE CASCADE,
-                    persona TEXT, status TEXT NOT NULL DEFAULT 'pending',
-                    PRIMARY KEY(target, persona)
-                );
-            """)
+            db.executescript(BASE_SCHEMA)
 
             columns = {r["name"] for r in db.execute("PRAGMA table_info(entries)")}
-            for name, kind in (("model", "TEXT"), ("latency_ms", "INTEGER"), ("category", "TEXT DEFAULT 'free'"), ("tags", "TEXT")):
+            for name, kind in ADDED_COLUMNS:
                 if name not in columns:
                     db.execute(f"ALTER TABLE entries ADD COLUMN {name} {kind}")
 
             db.execute("UPDATE entries SET tags=json_array(category) WHERE tags IS NULL AND post IS NULL")
 
         with self.db(True) as db:
-            db.executescript("""
-                CREATE TABLE IF NOT EXISTS reactions (
-                    entry INTEGER REFERENCES entries(id) ON DELETE CASCADE,
-                    viewer TEXT NOT NULL, kind TEXT NOT NULL,
-                    PRIMARY KEY(entry,viewer,kind)
-                );
-                CREATE TABLE IF NOT EXISTS notification_reads (
-                    viewer TEXT PRIMARY KEY, last_id INTEGER NOT NULL DEFAULT 0
-                );
-                -- last_id above stays the "everything up to here" watermark;
-                -- this table marks single notifications above it as read.
-                CREATE TABLE IF NOT EXISTS notification_item_reads (
-                    viewer TEXT NOT NULL,
-                    entry INTEGER NOT NULL REFERENCES entries(id) ON DELETE CASCADE,
-                    PRIMARY KEY(viewer,entry)
-                ) WITHOUT ROWID;
-                CREATE INDEX IF NOT EXISTS item_read_entry ON notification_item_reads(entry);
-                CREATE INDEX IF NOT EXISTS feed_posts ON entries(id) WHERE post IS NULL;
-                CREATE INDEX IF NOT EXISTS feed_category ON entries(category,id) WHERE post IS NULL;
-                CREATE INDEX IF NOT EXISTS owners ON entries(owner,id);
-                CREATE INDEX IF NOT EXISTS thread_stats ON entries(post,deleted,created,persona);
-                CREATE INDEX IF NOT EXISTS viewer_reactions ON reactions(viewer,kind,entry);
-            """)
+            db.executescript(INDEX_SCHEMA)
 
     @contextmanager
     def db(self, write=False):
