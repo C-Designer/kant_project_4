@@ -13,5 +13,5 @@
 - [0001 · 팀 공용 분할과 동일 입력으로 SFT를 비교한다](0001-shared-evaluation.md)
 - [0002 · 금융·법률 절차 MRC를 사용하고 BM25로 검색을 시작한다](0002-retrieval-baseline.md)
 - [0003 · 공통 도메인 모델에 역할별 지시문을 적용한다](0003-shared-persona-model.md)
-- [0004 · 배포 게시판과 AI 답글 작업을 PostgreSQL과 큐로 연결한다](0004-deployed-reply-jobs.md)
+- [0004 · 배포 게시판과 AI 답글 작업을 PostgreSQL과 큐로 연결한다](0004-deployed-reply-jobs.md) (폐기)
 - [0005 · 관련도 임계값과 입력 예산으로 답글 근거를 선별하고 검증한다](0005-context-grounded-replies.md)

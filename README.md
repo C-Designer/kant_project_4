@@ -107,14 +107,16 @@ uv run --group data-prep --with-requirements src/dead_community/rag/learned-requ
 
 작성 예정: `presentation/`에 PPTX와 PDF. 발표용 녹화 영상에는 질문 한 건의 실제 답변, 근거 출처, 같은 요청의 Langfuse 기록을 담습니다.
 
-### Vercel 배포
+### 로컬 실행과 Langfuse
 
-**[운영 게시판 열기](https://kant-dead-community.vercel.app)**
+2026-12-11에 Vercel 배포를 내리고 로컬에서만 실행한다. 게시판은 SQLite, 답글 생성은 앱 안의 작업자 스레드가 맡는다([실행 방법](#7-실행-방법)). 이전 구성은 [ADR-0004](docs/adr/0004-deployed-reply-jobs.md)에 남긴다.
 
-2026년 12월 3일 기준, 운영과 Preview는 각각 별도의 Neon PostgreSQL을 사용한다. 운영 게시판에서 도시재생법 질문을 등록하고, 배포 모델 `team02-sft`가 검색 지문 5개를 받아 출처 `[S1]`을 인용한 댓글을 저장한 것을 확인했다. 이 점검은 게시판·큐·모델 연결을 확인한 것으로, 답변 품질은 [별도 개발 평가](research/evaluation/dev/team02-sft.md)에 기록했다.
+답글 한 건의 검색·모델 호출은 로컬 Langfuse에 trace로 기록한다. 이전 팀 Langfuse 프로젝트는 쓰지 않는다.
 
-FastAPI와 AI 답글 워커는 같은 프로젝트에서 배포한다. Vercel 환경에서는 PostgreSQL에 게시판을 보관하고, Vercel Queues의 `community-replies` 구독자가 페르소나별 답변을 생성한다. 게시글과 작업을 한 트랜잭션에서 생성한다. 같은 메시지가 재전달돼도 답글은 한 번만 저장한다.
+```bash
+cd langfuse
+cp .env.example .env            # 값을 채운다(비밀 값은 새로 만든다)
+docker compose -p dead-langfuse up -d langfuse-web langfuse-worker
+```
 
-1. Vercel 프로젝트를 저장소 루트에 연결하고 Preview와 Production에 각각 PostgreSQL의 `DATABASE_URL`을 설정한다. 런타임 DB 계정은 처음 실행할 때 테이블과 인덱스를 생성할 수 있어야 한다.
-2. 서버 환경변수에 튜터가 제공한 `HF_ENDPOINT_URL`, 호출용 `HF_TOKEN`, `SERVICE_MODEL=team02-sft`를 넣는다. 빌드에서 고정 리비전의 토크나이저를 받아 체크섬을 검증한다.
-3. Preview에서 글을 작성하고 댓글 생성·출처 표시·새로고침 후 보존을 확인한 뒤 Production에 배포한다. 모델 호출이 실패한 작업은 작성자가 게시판에서 재시도할 수 있다.
+첫 실행에 조직·프로젝트·API 키·로그인 계정이 `LANGFUSE_INIT_*`로 자동 만들어진다. 화면은 <http://localhost:3100>이다(로컬 3000번 포트를 피했다). 루트 `.env`에 `LANGFUSE_HOST=http://localhost:3100`과 위 프로젝트의 공개·비밀 키를 넣고 FastAPI를 다시 시작한다. 키가 없으면 기록만 생략하고 답글은 그대로 생성된다.

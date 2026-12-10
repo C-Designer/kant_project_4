@@ -15,8 +15,6 @@ dependencies = [
     "jinja2>=3.1,<4",
     "numpy>=1.26,<3",
     "tokenizers>=0.21,<0.24",
-    "psycopg[binary]>=3.2,<4",
-    "vercel-queue",
     "rank-bm25>=0.2.2",
     "langfuse>=5.1.0",
     "python-dotenv>=1.2.4",
@@ -35,12 +33,3 @@ package = false
 [tool.pytest.ini_options]
 pythonpath = ["."]
 testpaths = ["tests"]
-
-[tool.vercel]
-entrypoint = "src.dead_community.app:app"
-
-[[tool.vercel.subscribers]]
-entrypoint = "tasks"
-
-[tool.vercel.scripts]
-build = "python scripts/prepare_vercel_assets.py"

@@ -16,7 +16,7 @@ from src.dead_community.settings import Settings, get_settings
 
 ENV_NAMES = ("HF_ENDPOINT_URL", "HF_TOKEN", "SERVICE_MODEL", "RAG_RETRIEVER", "RAG_MIN_RERANKER_SCORE",
              "LANGFUSE_PUBLIC_KEY", "LANGFUSE_SECRET_KEY", "LANGFUSE_HOST",
-             "DATABASE_URL", "POSTGRES_URL", "BOARD_DB", "VERCEL")
+             "BOARD_DB")
 
 
 @pytest.fixture(autouse=True)
@@ -72,36 +72,11 @@ def test_empty_env_values_count_as_unset(monkeypatch):
 def test_secrets_are_not_in_settings_repr(monkeypatch):
     monkeypatch.setenv("HF_TOKEN", "hf-secret-value")
     monkeypatch.setenv("LANGFUSE_SECRET_KEY", "lf-secret-value")
-    monkeypatch.setenv("DATABASE_URL", "postgres://user:db-secret-1@host/db")
-    monkeypatch.setenv("POSTGRES_URL", "postgres://user:db-secret-2@host/db")
 
     text = repr(Settings())
 
     assert "hf-secret-value" not in text
     assert "lf-secret-value" not in text
-    assert "db-secret-1" not in text
-    assert "db-secret-2" not in text
-
-
-def test_board_database_url_prefers_database_url_over_postgres_url(monkeypatch):
-    monkeypatch.setenv("DATABASE_URL", "postgres://primary")
-    monkeypatch.setenv("POSTGRES_URL", "postgres://fallback")
-
-    assert get_settings().board_database_url == "postgres://primary"
-
-
-def test_board_database_url_falls_back_when_database_url_is_empty(monkeypatch):
-    monkeypatch.setenv("DATABASE_URL", "")
-    monkeypatch.setenv("POSTGRES_URL", "postgres://fallback")
-
-    assert get_settings().board_database_url == "postgres://fallback"
-
-
-def test_board_database_url_is_none_when_both_are_empty(monkeypatch):
-    monkeypatch.setenv("DATABASE_URL", "")
-    monkeypatch.setenv("POSTGRES_URL", "")
-
-    assert get_settings().board_database_url is None
 
 
 def test_get_settings_reads_env_at_each_call(monkeypatch):

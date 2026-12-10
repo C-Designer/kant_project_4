@@ -54,21 +54,16 @@ def create_app(path=None, responder=None, worker=True):
     async def lifespan(app):
         nonlocal store
         settings = get_settings()
-        remote = path is None and bool(settings.vercel or settings.board_database_url)
-        if remote:
-            from .board.postgres import deployed_board
-            store = deployed_board()
-        else:
-            store = Board(path or settings.board_db or "outputs/community/board.sqlite3", prompt["personas"])
+        store = Board(path or settings.board_db or "outputs/community/board.sqlite3", prompt["personas"])
         app.state.store = store
         stop.clear()
         thread = threading.Thread(target=run, daemon=True)
-        if worker and not remote:
+        if worker:
             thread.start()
         yield
         stop.set()
         wake.set()
-        if worker and not remote:
+        if worker:
             thread.join()
 
     api = FastAPI(title="데드 커뮤니티", lifespan=lifespan)
