@@ -1,4 +1,4 @@
-import { categories } from "./state.js?v=26";
+import { categories } from "./state.js?v=32";
 
 export const escapeText = (value) =>
   String(value ?? "").replace(
@@ -8,6 +8,63 @@ export const escapeText = (value) =>
         c
       ],
   );
+
+const bodyLinks = /\[([^\]\n]+)\]\((ref:[sS]\d+|(?:https?:\/\/|\/wiki\/)(?:[^\s()<>"']|\([^()\s<>"']*\))+)\)|\[([sS]\d+)\]|https?:\/\/(?:[^\s()<>"']|\([^()\s<>"']*\))+|\/wiki\/(?:\d+\/\d+\/S\d+|cite\/\d+\/[a-z_]+\/S\d+|doc\/[0-9a-f]{64})(?:#passage-\d+)?(?![\w/])/g;
+const wikiPath = /^\/wiki\/(?:\d+\/\d+\/S\d+|cite\/\d+\/[a-z_]+\/S\d+|doc\/[0-9a-f]{64})$/;
+const loopbackHosts = new Set(["localhost", "127.0.0.1", "[::1]"]);
+
+function sharedLink(address) {
+  let url;
+  try {
+    url = new URL(address, location.origin);
+  } catch {
+    return null;
+  }
+  if (!["http:", "https:"].includes(url.protocol) || url.username || url.password) return null;
+  if (wikiPath.test(url.pathname) && (url.origin === location.origin || loopbackHosts.has(url.hostname))) {
+    return { href: url.pathname + url.search + url.hash, label: "데드 위키 자료" };
+  }
+  if (!address.startsWith("http")) return null;
+  return { href: url.href, label: url.hostname };
+}
+
+export function linkedBody(row, postId) {
+  const body = row.body || "";
+  let html = "";
+  let cursor = 0;
+  for (const match of body.matchAll(bodyLinks)) {
+    const [text, label, destination, oldId] = match;
+    const id = (destination?.startsWith("ref:") ? destination.slice(4) : oldId || "").toUpperCase();
+    const directCitation = destination?.startsWith("/wiki/cite/");
+    const citation = row.ai && (id || directCitation);
+    const source = citation && row.sources?.find((item) =>
+      item.cited && (id ? item.id === id : item.link === destination)
+    );
+    const address = destination || text.replace(/[.,!?;:\]…」』]+$/, "");
+    const shared = !id && !row.ai && sharedLink(address);
+    const end = match.index + text.length;
+    const wrapped = (source || shared) && body[match.index - 1] === "(" && body[end] === ")";
+    html += escapeText(body.slice(cursor, wrapped ? match.index - 1 : match.index));
+    cursor = wrapped ? end + 1 : end;
+    if (citation) {
+      if (source) {
+        const href = directCitation ? destination : "/wiki/" + postId + "/" + row.id + "/" + id;
+        html += '<a class="source-link" href="' + escapeText(href) + '" title="' +
+          escapeText(source.title) + '">' + escapeText(label || "근거") + "</a>";
+      } else {
+        html += escapeText(label || text);
+      }
+    } else if (shared) {
+      html += '<a class="source-link" href="' + escapeText(shared.href) + '" rel="ugc nofollow">' +
+        escapeText(label || shared.label) + "</a>" +
+        (destination ? "" : escapeText(text.slice(address.length)));
+    } else {
+      html += escapeText(text);
+    }
+  }
+  return html + escapeText(body.slice(cursor));
+}
+
 // 내용이 바뀐 요소만 다시 그리고, 그때도 열린 출처와 포커스를 되돌린다.
 export function patch(el, html) {
   if (el._html === html) return;
@@ -70,11 +127,9 @@ function timestamp(created) {
     "</time>"
   );
 }
-function avatar(name, ai = false) {
+function avatar(name) {
   return (
-    '<span class="avatar ' +
-    (ai ? "ai" : "") +
-    '" aria-hidden="true">' +
+    '<span class="avatar" aria-hidden="true">' +
     escapeText((name || "익").slice(0, 1)) +
     "</span>"
   );
@@ -82,13 +137,12 @@ function avatar(name, ai = false) {
 export function author(row, to) {
   return (
     '<div class="meta">' +
-    avatar(row.name, row.ai) +
+    avatar(row.name) +
     "<b>" +
     escapeText(row.name) +
     "</b>" +
-    (row.ai ? '<span class="badge">AI</span>' : "") +
-    (row.ai && row.persona === "claim_checker" && row.name === "철민_gang"
-      ? '<span class="badge">근거가 맞지 않을 수 있는 AI</span>' : "") +
+    (row.persona === "claim_checker" && row.sources?.some((source) => source.cited)
+      ? '<span class="badge">인용 근거 확인 필요</span>' : "") +
     (row.mine
       ? '<span class="badge">' + (row.title ? "내 글" : "내 댓글") + "</span>"
       : "") +

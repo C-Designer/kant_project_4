@@ -9,5 +9,5 @@ def build_retriever(settings, tokenizer):
         raise ValueError("RAG_RETRIEVER must be bm25 or learned")
     if name == "learned":
         from .learned import load_learned_retriever
-        return name, load_learned_retriever(tokenizer)
+        return name, load_learned_retriever(tokenizer, min_reranker_score=settings.rag_min_reranker_score)
     return name, build_bm25_retriever(tokenizer)

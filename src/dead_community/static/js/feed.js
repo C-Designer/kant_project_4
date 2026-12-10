@@ -1,8 +1,8 @@
-import { main, params, view, sort, selectedTags, category, pageNumber, categories, overview } from "./state.js?v=26";
-import { escapeText, empty, hashtags, compactDate } from "./html.js?v=26";
-import { feedUrl, postUrl, writeUrl } from "./urls.js?v=26";
-import { api } from "./api.js?v=26";
-import { detail } from "./detail.js?v=26";
+import { main, params, view, sort, selectedTags, category, pageNumber, categories, overview } from "./state.js?v=32";
+import { escapeText, empty, hashtags, compactDate } from "./html.js?v=32";
+import { feedUrl, postUrl, writeUrl } from "./urls.js?v=32";
+import { api } from "./api.js?v=32";
+import { detail } from "./detail.js?v=32";
 
 let allPosts = [];
 function cards(posts) {
@@ -30,7 +30,6 @@ function cards(posts) {
           "]</a></div>" +
           '<div class="board-tags">' +
           hashtags(p) +
-          (p.ai_count ? '<span class="badge">AI 참여</span>' : "") +
           "</div></div>" +
           '<span class="board-author" title="' +
           escapeText(p.name) +
@@ -164,7 +163,7 @@ export async function feed() {
     (query ? " 검색" : "") +
     "</h1>" +
     (view === "popular"
-      ? '<p class="popular-rule">공감 2개 또는 이용자 댓글 2개 이상 · AI 댓글 제외</p>'
+      ? '<p class="popular-rule">공감 2개 또는 직접 작성한 댓글 2개 이상</p>'
       : "") +
     filterChips();
   const q = new URLSearchParams({

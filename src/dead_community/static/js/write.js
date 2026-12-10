@@ -1,8 +1,8 @@
-import { main, params, postId, selectedTags, categories } from "./state.js?v=26";
-import { escapeText } from "./html.js?v=26";
-import { listLocation, postUrl } from "./urls.js?v=26";
-import { api, notice } from "./api.js?v=26";
-import { setTarget, refresh, target } from "./detail.js?v=26";
+import { main, params, postId, selectedTags, categories } from "./state.js?v=32";
+import { escapeText } from "./html.js?v=32";
+import { listLocation, postUrl } from "./urls.js?v=32";
+import { api, notice } from "./api.js?v=32";
+import { setTarget, refresh, target } from "./detail.js?v=32";
 
 export let dirty = false;
 const nicknameKey = "dc-nickname-v1";

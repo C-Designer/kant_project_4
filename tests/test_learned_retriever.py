@@ -131,7 +131,7 @@ def test_learned_retriever_returns_top_chunks_with_neighbors_as_documents(monkey
     # 순위: A#2, B#0, A#0. 위 2개만 넣으니 A#0은 빠진다.
     ranking = [ScoredChunk(2, 0.9), ScoredChunk(4, 0.8), ScoredChunk(0, 0.7)]
     monkeypatch.setattr(
-        learned.run_rag, "retrieve", lambda run_spec, query, resources: ranking
+        learned.run_rag, "retrieve", lambda run_spec, query, resources, **options: ranking
     )
     settings = SimpleNamespace(common={"retrieval": {"final_top_k": 2}})
     resources = SimpleNamespace(search_corpus=search_corpus, settings=settings)
@@ -143,6 +143,28 @@ def test_learned_retriever_returns_top_chunks_with_neighbors_as_documents(monkey
         ({"id": "A", "title": "제목 A"}, "a1 a2 a3 "),
         ({"id": "B", "title": "제목 B"}, "b0 b1 "),
     ]
+
+
+def test_minimum_reranker_score_filters_fused_ranking():
+    settings = learned._load_frozen_settings()
+    run_spec = learned._find_adopted_run_spec(settings)
+    searcher = SimpleNamespace(search=lambda query, depth: [ScoredChunk(0, 1), ScoredChunk(1, 0.8)])
+    reranker = SimpleNamespace(
+        rerank=lambda query, candidates, texts: [ScoredChunk(1, 0.5), ScoredChunk(0, 0.49)]
+    )
+    resources = SimpleNamespace(
+        settings=settings,
+        get_bm25=lambda contextual: searcher,
+        get_dense=lambda embedding, contextual: searcher,
+        get_index_texts=lambda contextual: ["문서 0", "문서 1"],
+        get_reranker=lambda: reranker,
+    )
+
+    assert [c.index for c in learned.run_rag.retrieve(run_spec, "질문", resources)] == [0, 1]
+    assert [c.index for c in learned.run_rag.retrieve(
+        run_spec, "질문", resources, min_reranker_score=0.5
+    )] == [1]
+    assert learned.run_rag.retrieve(run_spec, "질문", resources, min_reranker_score=0.6) == []
 
 
 # ---------------------------------------------------------------- 게시판 스위치
@@ -173,15 +195,15 @@ def test_learned_retriever_logs_safe_startup_error_and_reraises(monkeypatch, cap
 
 def test_reply_model_switches_to_learned_retriever_when_env_says_learned(monkeypatch):
     monkeypatch.setenv("RAG_RETRIEVER", "learned")
+    monkeypatch.setenv("RAG_MIN_RERANKER_SCORE", "0.7")
     monkeypatch.delenv("LANGFUSE_PUBLIC_KEY", raising=False)
-    monkeypatch.setattr(
-        learned, "load_learned_retriever", lambda tokenizer: "학습 검색기"
-    )
+    monkeypatch.setattr(learned, "load_learned_retriever",
+                        lambda tokenizer, *, min_reranker_score: ("학습 검색기", min_reranker_score))
 
     reply_model = ReplyModel(prompt={})
 
     assert reply_model.retriever_name == "learned"
-    assert reply_model.retriever == "학습 검색기"
+    assert reply_model.retriever == ("학습 검색기", 0.7)
 
 
 def test_reply_model_refuses_unknown_retriever_name(monkeypatch):

@@ -23,7 +23,9 @@ def test_all_personas_across_shared_threads():
             system = messages[0]["content"]
             assert system.startswith(prompt["system"])
             assert system.endswith(prompt["output_check"])
-            assert persona["instruction"] in system and persona["example"] in system
+            assert persona.get("instruction_without_evidence", persona["instruction"]) in system
+            assert persona.get("example_without_evidence", persona["example"]) in system
+            assert prompt["no_evidence"] in system and prompt["source_links"] not in system
             assert "가상 정치 성향:" not in system
             assert all(other["instruction"] not in system for key, other in personas.items() if key != role)
             assert json.loads(messages[1]["content"]) == dict(context, evidence=[])
