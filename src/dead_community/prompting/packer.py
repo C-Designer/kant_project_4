@@ -2,15 +2,34 @@
 import json
 
 
-def build_system(prompt, role):
+def build_system(prompt, role, *, has_evidence=None, citation_example_link=None, retry_hanja=False):
     """공통 지시 + (선택적) 가상 정치 성향 + 페르소나 지시 + 말투 예시 + output_check."""
     persona = prompt["personas"][role]
     parts = [prompt["system"]]
     if persona.get("orientation"):
         parts.append("가상 정치 성향: " + persona["orientation"])
-    parts.extend((persona["instruction"],
-                  "말투 예시(현재 대화와 무관): " + persona["example"],
-                  prompt["output_check"]))
+    instruction = persona["instruction"]
+    example = persona["example"]
+    if has_evidence is False:
+        instruction = persona.get("instruction_without_evidence", instruction)
+        example = persona.get("example_without_evidence", example)
+    parts.extend((instruction, "말투 예시(현재 대화와 무관): " + example))
+    if has_evidence is not None:
+        if not has_evidence:
+            guidance = prompt.get("no_evidence")
+        elif citation_example_link:
+            guidance = prompt.get("source_links")
+        else:
+            guidance = prompt.get("source_references", prompt.get("source_links"))
+        if guidance:
+            parts.append(guidance)
+        if has_evidence and citation_example_link and prompt.get("source_link_example"):
+            parts.append(prompt["source_link_example"].format(link=citation_example_link))
+    parts.append(prompt["output_check"])
+    if has_evidence and citation_example_link and prompt.get("source_link_final_check"):
+        parts.append(prompt["source_link_final_check"].format(link=citation_example_link))
+    if retry_hanja and prompt.get("hanja_retry"):
+        parts.append(prompt["hanja_retry"])
     return "\n".join(parts)
 
 
@@ -32,13 +51,25 @@ class ContextPacker:
         self.cap = cap
 
     def pack(self, role, context, docs):
-        system = build_system(self.prompt, role)
-        data = {k: v for k, v in context.items() if k != "self_recent"}
+        target_id = context.get("_target_id")
+        retry_hanja = context.get("_retry_hanja", False)
+        link_prefix = f"/wiki/cite/{target_id}/{role}" if target_id else None
+        example_link = f"{link_prefix}/S1" if link_prefix else None
+        grounded = build_system(self.prompt, role, has_evidence=True, citation_example_link=example_link,
+                                retry_hanja=retry_hanja)
+        ungrounded = build_system(self.prompt, role, has_evidence=False, retry_hanja=retry_hanja)
+        data = {k: v for k, v in context.items() if k not in ("self_recent", "_target_id", "_retry_hanja")}
         data["recent"] = list(context["recent"])
         data["evidence"] = []
 
         def messages():
-            return build_messages(system, data)
+            if not data["evidence"]:
+                return build_messages(ungrounded, data)
+            if not link_prefix:
+                return build_messages(grounded, data)
+            # The source ID is needed for storage, but the model cites the link.
+            evidence = [{key: value for key, value in source.items() if key != "id"} for source in data["evidence"]]
+            return build_messages(grounded, dict(data, evidence=evidence))
 
         def fits():
             return self.length(messages()) <= self.cap
@@ -53,6 +84,8 @@ class ContextPacker:
                 data[key] = text[:keep] + "…" + text[-keep:]
         for doc in docs:
             snippet = dict(id=f"S{len(data['evidence']) + 1}", title=doc.metadata["title"], text=doc.page_content)
+            if link_prefix:
+                snippet["link"] = f"{link_prefix}/{snippet['id']}"
             data["evidence"].append(snippet)
             if fits():
                 continue

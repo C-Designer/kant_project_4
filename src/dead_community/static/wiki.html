@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#17382f" />
+    <title>데드 위키</title>
+    <link rel="stylesheet" href="/static/wiki.css?v=5" />
+    <script type="module" src="/static/wiki.js?v=6"></script>
+  </head>
+  <body>
+    <a class="wiki-skip" href="#wiki-main">본문으로 이동</a>
+    <header class="wiki-masthead">
+      <div class="wiki-masthead-inner">
+        <a class="wiki-wordmark" href="/wiki" aria-label="데드 위키 홈">
+          <span class="wiki-monogram" aria-hidden="true">DW</span>
+          <span>데드 위키</span>
+        </a>
+        <form class="wiki-search" action="/wiki" role="search">
+          <input type="search" name="q" maxlength="100" placeholder="문서 제목 또는 본문 검색" aria-label="위키 문서 검색" />
+          <button type="submit">검색</button>
+        </form>
+      </div>
+    </header>
+
+    <main class="wiki-main" id="wiki-main" tabindex="-1">
+      <p class="wiki-state" id="wiki-state" role="status">자료를 불러오는 중이에요.</p>
+      <div class="wiki-layout" id="wiki-content" hidden>
+        <nav class="wiki-sidebar" aria-label="문서 목차">
+          <details id="wiki-toc" open>
+            <summary>목차</summary>
+            <ol>
+              <li><a href="#overview" aria-current="location">개요</a></li>
+              <li><a href="#excerpt" id="wiki-text-toc">인용 발췌</a></li>
+              <li><a href="#source-info">자료 정보</a></li>
+              <li id="wiki-related-toc" hidden><a href="#wiki-related">관련 자료</a></li>
+            </ol>
+          </details>
+        </nav>
+
+        <article class="wiki-paper" aria-labelledby="wiki-title">
+          <header class="wiki-heading" id="overview">
+            <div class="wiki-toolbar">
+              <span class="wiki-namespace" id="wiki-kind">인용 자료</span>
+              <button type="button" id="wiki-copy">인용 링크 복사</button>
+            </div>
+            <h1 id="wiki-title"></h1>
+            <div class="wiki-share">
+              <input id="wiki-share-url" type="text" aria-label="댓글에 붙여넣을 인용 링크" readonly hidden />
+              <p id="wiki-share-status" role="status"></p>
+            </div>
+          </header>
+
+          <div class="wiki-document">
+            <section class="wiki-text" id="excerpt" aria-labelledby="excerpt-title">
+              <h2 id="excerpt-title"><span aria-hidden="true">1.</span> <span id="wiki-text-label">인용 발췌</span></h2>
+              <blockquote id="wiki-excerpt"></blockquote>
+              <p id="wiki-original-link" hidden><a href="/wiki">수록 원문 전체 보기</a></p>
+              <p id="wiki-corpus-note" hidden>검색 말뭉치에 수록된 지문을 데이터의 순서대로 표시합니다.</p>
+              <form class="wiki-passage-nav" id="wiki-passage-nav" hidden>
+                <label for="wiki-passage-select">지문 이동</label>
+                <select id="wiki-passage-select"></select>
+                <button type="submit">이동</button>
+              </form>
+              <div id="wiki-passages" class="wiki-passages" hidden></div>
+            </section>
+            <section class="wiki-infobox" id="source-info" aria-labelledby="source-info-title">
+              <h2 id="source-info-title"><span aria-hidden="true">2.</span> 자료 정보</h2>
+              <dl>
+                <div><dt>자료 유형</dt><dd id="wiki-material">인용 발췌문</dd></div>
+                <div id="wiki-category-row"><dt>주제</dt><dd><a id="wiki-category" href="/wiki"></a></dd></div>
+                <div id="wiki-thread-row"><dt>인용된 글</dt><dd id="wiki-thread"></dd></div>
+                <div id="wiki-passage-count-row" hidden><dt>수록 지문</dt><dd id="wiki-passage-count"></dd></div>
+                <div id="wiki-dataset" hidden><dt>데이터</dt><dd><a href="https://huggingface.co/datasets/shchoice/finance-legal-mrc/tree/862644c8087f7a1971801df84cebb1144a422ac7">shchoice · finance-legal-mrc</a></dd></div>
+                <div id="wiki-license" hidden><dt>라이선스</dt><dd><a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a></dd></div>
+              </dl>
+            </section>
+          </div>
+          <section class="wiki-related" id="wiki-related" aria-labelledby="wiki-related-title" hidden>
+            <h2 id="wiki-related-title">관련 자료</h2>
+            <ul id="wiki-related-links"></ul>
+          </section>
+        </article>
+      </div>
+    </main>
+  </body>
+</html>

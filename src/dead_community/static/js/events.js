@@ -1,9 +1,9 @@
-import { main, dialog, postId } from "./state.js?v=26";
-import { listLocation } from "./urls.js?v=26";
-import { api, notice } from "./api.js?v=26";
-import { target, setTarget, refresh } from "./detail.js?v=26";
-import { dirty } from "./write.js?v=26";
-import { applyReaction } from "./feed.js?v=26";
+import { main, dialog, postId } from "./state.js?v=32";
+import { listLocation } from "./urls.js?v=32";
+import { api, notice } from "./api.js?v=32";
+import { target, setTarget, refresh } from "./detail.js?v=32";
+import { dirty } from "./write.js?v=32";
+import { applyReaction } from "./feed.js?v=32";
 
 let deleting;
 window.addEventListener("beforeunload", (e) => {

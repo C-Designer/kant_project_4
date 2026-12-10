@@ -1,11 +1,11 @@
-import { path, main, community, setCommunity, setOverview } from "./state.js?v=26";
-import { escapeText } from "./html.js?v=26";
-import { listLocation, writeUrl, back } from "./urls.js?v=26";
-import { api } from "./api.js?v=26";
-import { detail, loading, setTarget, refresh } from "./detail.js?v=26";
-import { fields, bindForm } from "./write.js?v=26";
-import { shell } from "./shell.js?v=26";
-import { feed } from "./feed.js?v=26";
+import { path, main, setCommunity, setOverview } from "./state.js?v=32";
+import { escapeText } from "./html.js?v=32";
+import { listLocation, writeUrl, back } from "./urls.js?v=32";
+import { api } from "./api.js?v=32";
+import { detail, loading, setTarget, refresh } from "./detail.js?v=32";
+import { fields, bindForm } from "./write.js?v=32";
+import { shell } from "./shell.js?v=32";
+import { feed } from "./feed.js?v=32";
 
 let detailTimer;
 export async function init() {
@@ -18,22 +18,6 @@ export async function init() {
   setOverview(await api("/api/overview"));
   shell();
   if (path === "/") await feed();
-  else if (path === "/members")
-    main.innerHTML =
-      '<div class="page-heading"><div><h1>AI 답글 안내</h1><p>질문을 이해하고 근거를 살피는 여러 답변 방식</p></div></div>' +
-      '<p class="ai-intro">AI 답글은 핵심 답변, 근거 확인, 쉬운 설명, 쟁점 정리 등을 돕습니다. 실제 이용자가 아니며, 답변의 사실 정보는 첨부된 근거와 함께 확인해 주세요.</p>' +
-      '<div class="response-methods">' +
-      community.personas
-        .map(
-          (p) =>
-            '<section class="response-method"><h2>' +
-            escapeText(p.nickname) +
-            "</h2><p>" +
-            escapeText(p.description) +
-            "</p></section>",
-        )
-        .join("") +
-      "</div>";
   else if (path === "/guide")
     main.innerHTML =
       '<div class="page-heading"><div><h1>이용 안내</h1><p>편하게 이야기하고, 서로의 관점을 존중해 주세요.</p></div></div>' +
@@ -51,8 +35,8 @@ export async function init() {
           "게시 후 수정은 지원하지 않습니다. 작성할 때 정한 비밀번호로 삭제할 수 있습니다. 게시글을 삭제하면 댓글도 함께 삭제되며, 댓글을 삭제하면 하위 답글은 남습니다.",
         ],
         [
-          "AI 답글은 어떻게 달리나요?",
-          "AI가 질문에 맞춰 핵심 답변, 근거 확인, 쉬운 설명 등을 제공합니다. AI 표시는 실제 이용자와 구분하기 위한 표시이며, 참고한 근거를 펼쳐 확인할 수 있습니다. AI 답글이 중지되어도 게시판은 이용할 수 있습니다.",
+          "답글 안내",
+          "게시글과 댓글에는 AI가 작성한 답글이 달릴 수 있습니다.",
         ],
         [
           "함께 지켜 주세요.",
@@ -72,9 +56,6 @@ export async function init() {
     main.innerHTML =
       back +
       '<div class="page-heading"><div><h1>글쓰기</h1></div><button id="discard-draft">초안 비우기</button></div>' +
-      (!community.ai_configured
-        ? '<div class="info-banner">지금은 AI 답글이 중지되어 있어요. 글과 댓글은 정상적으로 등록됩니다.</div>'
-        : "") +
       '<form class="form-card">' +
       fields(true) +
       "</form>";

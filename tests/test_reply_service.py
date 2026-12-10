@@ -1,5 +1,6 @@
 """ReplyModel 분리(#55) 테스트: 설정, 검색기 선택, 답글 흐름, 엔드포인트 확인. 모델·네트워크 없이 돈다."""
 
+import json
 from contextlib import contextmanager
 from pathlib import Path
 
@@ -13,9 +14,9 @@ from src.dead_community.rag import bm25_retriever, learned
 from src.dead_community.rag.service import ReplyModel
 from src.dead_community.settings import Settings, get_settings
 
-ENV_NAMES = ("HF_ENDPOINT_URL", "HF_TOKEN", "SERVICE_MODEL", "RAG_RETRIEVER",
+ENV_NAMES = ("HF_ENDPOINT_URL", "HF_TOKEN", "SERVICE_MODEL", "RAG_RETRIEVER", "RAG_MIN_RERANKER_SCORE",
              "LANGFUSE_PUBLIC_KEY", "LANGFUSE_SECRET_KEY", "LANGFUSE_HOST",
-             "DATABASE_URL", "POSTGRES_URL", "BOARD_DB", "VERCEL")
+             "BOARD_DB")
 
 
 @pytest.fixture(autouse=True)
@@ -71,36 +72,11 @@ def test_empty_env_values_count_as_unset(monkeypatch):
 def test_secrets_are_not_in_settings_repr(monkeypatch):
     monkeypatch.setenv("HF_TOKEN", "hf-secret-value")
     monkeypatch.setenv("LANGFUSE_SECRET_KEY", "lf-secret-value")
-    monkeypatch.setenv("DATABASE_URL", "postgres://user:db-secret-1@host/db")
-    monkeypatch.setenv("POSTGRES_URL", "postgres://user:db-secret-2@host/db")
 
     text = repr(Settings())
 
     assert "hf-secret-value" not in text
     assert "lf-secret-value" not in text
-    assert "db-secret-1" not in text
-    assert "db-secret-2" not in text
-
-
-def test_board_database_url_prefers_database_url_over_postgres_url(monkeypatch):
-    monkeypatch.setenv("DATABASE_URL", "postgres://primary")
-    monkeypatch.setenv("POSTGRES_URL", "postgres://fallback")
-
-    assert get_settings().board_database_url == "postgres://primary"
-
-
-def test_board_database_url_falls_back_when_database_url_is_empty(monkeypatch):
-    monkeypatch.setenv("DATABASE_URL", "")
-    monkeypatch.setenv("POSTGRES_URL", "postgres://fallback")
-
-    assert get_settings().board_database_url == "postgres://fallback"
-
-
-def test_board_database_url_is_none_when_both_are_empty(monkeypatch):
-    monkeypatch.setenv("DATABASE_URL", "")
-    monkeypatch.setenv("POSTGRES_URL", "")
-
-    assert get_settings().board_database_url is None
 
 
 def test_get_settings_reads_env_at_each_call(monkeypatch):
@@ -112,7 +88,7 @@ def test_get_settings_reads_env_at_each_call(monkeypatch):
 def test_learned_retriever_does_not_build_bm25_index(monkeypatch, prompt):
     builds = []
     monkeypatch.setattr(bm25_retriever, "BM25Okapi", lambda *args, **kwargs: builds.append(1))
-    monkeypatch.setattr(learned, "load_learned_retriever", lambda tokenizer: "학습 검색기")
+    monkeypatch.setattr(learned, "load_learned_retriever", lambda tokenizer, **options: "학습 검색기")
     monkeypatch.setenv("RAG_RETRIEVER", "learned")
 
     model = ReplyModel(prompt)
@@ -221,6 +197,96 @@ def test_same_query_is_retrieved_once_through_reply_model_cache(stub_model):
     stub_model("dry_joker", context)
 
     assert stub_model.retriever.queries == ["짧다 원글"]
+
+
+@pytest.mark.parametrize("generated, expected", [
+    ("무슨 일임? [S1] 근거가 없어 [S2].", "지금 자료로는 확인하기 어려워요."),
+    ("[자료 제목](ref:S2)", "지금 자료로는 확인하기 어려워요."),
+    ("ㄹㅇ. 걍 진짜 진짜 진짜 진짜 진짜 ㅋㅋㅋㅋㅋㅋ", "ㄹㅇ. 걍 진짜 ㅋㅋㅋㅋ"),
+])
+def test_reply_without_evidence_is_short_and_has_no_citations(stub_model, monkeypatch, generated, expected):
+    stub_model.retriever.invoke = lambda query: []
+    payloads = []
+
+    def post(url, *, json, **options):
+        payloads.append(json)
+        return httpx.Response(200, json={"choices": [{"message": {"content": generated}}]},
+                              request=httpx.Request("POST", url))
+
+    monkeypatch.setattr(httpx, "post", post)
+    context = {"post": "원글", "target": "짧다", "parent": None, "recent": [], "_target_id": 19}
+
+    assert stub_model("source_regular", context) == (expected, [])
+    payload, = payloads
+    assert payload["max_tokens"] == 64
+    assert json.loads(payload["messages"][1]["content"])["evidence"] == []
+    assert "[S1]" not in payload["messages"][0]["content"]
+    assert "ref:" not in payload["messages"][0]["content"]
+    assert "/wiki/cite/" not in payload["messages"][0]["content"]
+    assert "뇌피셜" not in payload["messages"][0]["content"]
+
+
+def test_reply_with_evidence_preserves_generated_citation(stub_model, monkeypatch):
+    link = "/wiki/cite/19/lurker/S2"
+    answer = "[소관 위원회에 먼저 회부돼요](" + link + ")."
+
+    def post(url, **options):
+        system, user = options["json"]["messages"]
+        assert "문장에 들어갈 주장이나 용어" in system["content"]
+        assert "[정해진 기간 안에 접수해야 함](/wiki/cite/19/lurker/S1)" in system["content"]
+        assert "[접수 기한](/wiki/cite/19/lurker/S1)이 중요하다는 거임." in system["content"]
+        data = json.loads(user["content"])
+        assert "_target_id" not in data
+        assert data["evidence"][1]["link"] == link
+        assert all("id" not in source for source in data["evidence"])
+        return httpx.Response(200, json={"choices": [{"message": {"content": answer}}]},
+                              request=httpx.Request("POST", url))
+
+    monkeypatch.setattr(httpx, "post", post)
+    context = {"post": "원글", "target": "절차 질문", "parent": None, "recent": [], "_target_id": 19}
+
+    reply, sources = stub_model("lurker", context)
+
+    assert reply == answer
+    assert [(source["id"], source["cited"]) for source in sources] == [("S1", False), ("S2", True)]
+
+
+def test_reply_with_hanja_is_retried_with_revised_prompt(stub_model, monkeypatch):
+    reply = "[투표할 수 있어요](/wiki/cite/19/lurker/S1)."
+    generated = iter(["投표할 수 있어요.", reply])
+    payloads = []
+
+    def post(url, *, json, **options):
+        payloads.append(json)
+        return httpx.Response(200, json={"choices": [{"message": {"content": next(generated)}}]},
+                              request=httpx.Request("POST", url))
+
+    monkeypatch.setattr(httpx, "post", post)
+    context = {"post": "원글", "target": "투표 질문", "parent": None, "recent": [], "_target_id": 19}
+    result, sources = stub_model("lurker", context)
+
+    first, retry = payloads
+    assert "답글 본문과 링크 문구에 한자를 쓰지 마라" in first["messages"][0]["content"]
+    assert "직전 답글에 한자가 섞였다" in retry["messages"][0]["content"]
+    assert first["messages"][1] == retry["messages"][1]
+    assert first["max_tokens"] == retry["max_tokens"]
+    assert stub_model.retriever.queries == ["투표 질문 원글"]
+    assert result == reply and sources[0]["cited"]
+
+
+def test_reply_still_containing_hanja_fails_after_one_retry(stub_model, monkeypatch):
+    received = []
+
+    def post(url, *, json, **options):
+        received.append(json)
+        return httpx.Response(200, json={"choices": [{"message": {"content": "\U00020bb7"}}]},
+                              request=httpx.Request("POST", url))
+
+    monkeypatch.setattr(httpx, "post", post)
+    context = {"post": "원글", "target": "댓글", "parent": None, "recent": []}
+    with pytest.raises(ValueError, match="still contains Hanja"):
+        stub_model("lurker", context)
+    assert len(received) == 2
 
 
 @pytest.mark.parametrize("target, expected_query", [

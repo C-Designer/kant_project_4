@@ -41,11 +41,14 @@ CHUNK_VECTORS_NAME, CHUNK_FINGERPRINT_NAME = CHUNK_VECTORS_NAMES
 class LearnedRetriever(BaseRetriever):
     run_spec: Any
     resources: Any
+    min_reranker_score: float | None = None
 
     # 채택 설정으로 순위를 매기고, 위 5개 조각에 앞뒤 조각을 붙여 Document로 바꾼다.
     # 예: 실험 luna_fallback.build_row와 같은 순서다. 입력 조립은 ReplyModel.pack이 한다.
     def _get_relevant_documents(self, query: str, *, run_manager) -> list[Document]:
-        ranking = run_rag.retrieve(self.run_spec, query, self.resources)
+        ranking = run_rag.retrieve(
+            self.run_spec, query, self.resources, min_reranker_score=self.min_reranker_score
+        )
         search_corpus = self.resources.search_corpus
         final_top_k = self.resources.settings.common["retrieval"]["final_top_k"]
         top_chunks = [
@@ -60,11 +63,11 @@ class LearnedRetriever(BaseRetriever):
 # 학습 검색기를 만든다. 모델이 없으면 드라이브에서 받고, 검색 모델을 미리 올린다. 실패는 예외.
 # 예: .env가 RAG_RETRIEVER=learned면 ReplyModel이 처음 만들어질 때 부른다.
 def load_learned_retriever(
-    tokenizer: Tokenizer, outputs_dir: Path = OUTPUTS_DIR
+    tokenizer: Tokenizer, outputs_dir: Path = OUTPUTS_DIR, *, min_reranker_score: float | None = None
 ) -> LearnedRetriever:
     try:
         ensure_models(outputs_dir)
-        return _build_learned_retriever(tokenizer, outputs_dir)
+        return _build_learned_retriever(tokenizer, outputs_dir, min_reranker_score)
     except Exception as error:
         # 모델 다운로드 오류의 메시지에는 요청 URL이 들어갈 수 있다.
         logging.getLogger("dead_community.rag").error(
@@ -76,7 +79,7 @@ def load_learned_retriever(
 # 실험 설정·조각·검색 자원을 만들고 BM25·임베딩·리랭커를 미리 올린다.
 # 예: load_learned_retriever가 모델 파일을 확인한 뒤 부른다.
 def _build_learned_retriever(
-    tokenizer: Tokenizer, outputs_dir: Path
+    tokenizer: Tokenizer, outputs_dir: Path, min_reranker_score: float | None
 ) -> LearnedRetriever:
     settings = _load_frozen_settings()
     run_spec = _find_adopted_run_spec(settings)
@@ -92,7 +95,7 @@ def _build_learned_retriever(
     # 첫 질문 때 올리면 실패 원인이 load_learned_retriever에서 기록되지 않는다.
     resources.get_bm25(run_spec.is_contextual)
     resources.get_reranker()
-    return LearnedRetriever(run_spec=run_spec, resources=resources)
+    return LearnedRetriever(run_spec=run_spec, resources=resources, min_reranker_score=min_reranker_score)
 
 
 # 실험 설정을 읽는다. 공통 설정은 줄 끝을 LF로 맞춰 sha256을 대조하고, 다르면 ValueError.

@@ -1,5 +1,5 @@
-import { params, path, view, sort, selectedTags, categories } from "./state.js?v=26";
-import { writeUrl } from "./urls.js?v=26";
+import { params, path, view, sort, selectedTags, categories } from "./state.js?v=32";
+import { writeUrl } from "./urls.js?v=32";
 
 export function shell() {
   document.querySelector(".search input").value = params.get("q") || "";

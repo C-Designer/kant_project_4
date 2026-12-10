@@ -1,7 +1,7 @@
-import { main, postId, community } from "./state.js?v=26";
-import { patch, sync, author, hashtags, escapeText } from "./html.js?v=26";
-import { postUrl, back } from "./urls.js?v=26";
-import { api, notice } from "./api.js?v=26";
+import { main, postId, community } from "./state.js?v=32";
+import { patch, sync, author, hashtags, escapeText, linkedBody } from "./html.js?v=32";
+import { postUrl, back } from "./urls.js?v=32";
+import { api, notice } from "./api.js?v=32";
 
 export let detail;
 export let target = null;
@@ -20,74 +20,16 @@ export function setTarget(id) {
     : "";
   if (detail) renderDetail();
 }
-function jobStatus(id, mine) {
-  const jobs = detail.jobs.filter((j) => j.target === id);
-  const status = jobs
-    .filter((j) => j.status !== "done")
-    .map(
-      (j) =>
-        (j.status === "failed"
-          ? "AI 답변을 가져오지 못했어요 · "
-          : "AI 답변을 준비하고 있어요 · ") +
-        j.count +
-        "건",
-    )
-    .join(" · ");
-  const retry =
-    community.ai_configured && mine && jobs.some((j) => j.status === "failed")
-      ? '<button data-k="retry-' +
-        id +
-        '" data-retry="' +
-        id +
-        '">실패한 답글 재시도</button>'
-      : "";
-  if (!community.ai_configured) return "";
-  return (status ? "<small>" + status + "</small>" : "") + retry;
-}
-function evidence(c) {
-  const generation = c.model
-    ? "<small>" +
-      escapeText(c.model) +
-      " · " +
-      (c.latency_ms / 1000).toFixed(1) +
-      "초</small>"
-    : "";
-  const sources = (c.sources || [])
-    .map(
-      (s, i) =>
-        "<details" +
-        (s.cited ? ' class="cited"' : "") +
-        ' data-k="src-' +
-        c.id +
-        "-" +
-        i +
-        '"><summary data-k="sum-' +
-        c.id +
-        "-" +
-        i +
-        '"><b>' +
-        (s.cited ? "인용 지문" : "입력 지문") +
-        "</b> · [" +
-        escapeText(s.id) +
-        "] " +
-        escapeText(s.title) +
-        "</summary><p>" +
-        escapeText(s.text) +
-        "</p></details>",
-    )
-    .join("");
-  return generation || sources
-    ? '<div class="evidence"><details data-k="evidence-' +
-        c.id +
-        '"><summary data-k="evidence-toggle-' +
-        c.id +
-        '">참고한 근거 ' +
-        (c.sources || []).length +
-        "개 · 자세히 보기</summary>" +
-        sources +
-        generation +
-        "</details></div>"
-    : "";
+function replyRetry(id, mine) {
+  if (!mine || !community.ai_configured) return "";
+  if (!detail.jobs.some((j) => j.target === id && j.status === "failed")) return "";
+  return (
+    '<small>답글을 불러오지 못했어요.</small><button data-k="retry-' +
+    id +
+    '" data-retry="' +
+    id +
+    '">재시도</button>'
+  );
 }
 function renderDetail() {
   const p = detail.post;
@@ -99,7 +41,7 @@ function renderDetail() {
       "</h1>" +
       author(p) +
       '<div class="body">' +
-      escapeText(p.body) +
+      linkedBody(p, p.id) +
       '</div><div class="post-actions">' +
       reactionButtons(p) +
       '<div class="tools"><button class="danger" data-k="del-' +
@@ -108,7 +50,7 @@ function renderDetail() {
       p.id +
       '">게시글 삭제</button>' +
       '</div></div><div class="job-state" role="status">' +
-      jobStatus(p.id, p.mine) +
+      replyRetry(p.id, p.mine) +
       "</div>",
   );
   const byParent = new Map(),
@@ -128,9 +70,8 @@ function renderDetail() {
         // 들여쓰기가 멈추는 깊이부터는 누구에게 단 답글인지 적어 준다.
         author(c, d > 4 ? names.get(c.parent) : "") +
         '<div class="body">' +
-        escapeText(c.body) +
+        linkedBody(c, p.id) +
         "</div>" +
-        evidence(c) +
         '<div class="tools"><button data-k="reply-' +
         c.id +
         '" data-reply="' +
@@ -143,7 +84,7 @@ function renderDetail() {
             '" data-del="' +
             c.id +
             '">삭제</button>') +
-        jobStatus(c.id, c.mine) +
+        replyRetry(c.id, c.mine) +
         "</div>";
     items.push({
       key: "c" + c.id,

@@ -4,9 +4,113 @@ import time
 from fastapi.testclient import TestClient
 
 from src.dead_community.app import create_app
+from src.dead_community.corpus.loading import DATA, read_rows
 
 FORM = {"name": "감자", "password": "1234", "body": "본문"}
 DELETE = {"password": "1234"}
+
+
+def test_wiki_shows_only_cited_excerpt_from_its_thread(tmp_path):
+    app = create_app(tmp_path / "board.db", worker=False)
+    with TestClient(app) as client:
+        post = client.post("/api/posts", json=dict(FORM, title="절차 질문")).json()["id"]
+        store = app.state.store
+        _, role, _ = store.next_job()
+        store.finish(post, role, "[절차 안내](ref:S1) 참고해 봐요.", sources=[
+            {"id": "S1", "title": "절차 안내", "text": "발췌 내용", "cited": True},
+            {"id": "S2", "title": "추가 자료", "text": "인용 안 된 내용", "cited": False},
+        ])
+        reply = client.get(f"/api/posts/{post}").json()["comments"][0]["id"]
+        wiki = f"/wiki/{post}/{reply}/S1"
+        page = client.get(wiki)
+        assert page.is_success
+        assert "/static/wiki.css" in page.text and "/static/wiki.js" in page.text
+        assert "/static/board.js" not in page.text
+        assert client.get("/api" + wiki).json() == {
+            "title": "절차 안내", "text": "발췌 내용", "thread_title": "절차 질문", "category": "free",
+        }
+        assert client.get(f"/api/wiki/{post}/{reply}/S2").status_code == 404
+        assert client.get(f"/api/wiki/{post + 99}/{reply}/S1").status_code == 404
+        alias = f"/wiki/cite/{post}/{role}/S1"
+        assert client.get(alias, follow_redirects=False).headers["location"] == wiki
+        assert client.get(f"/wiki/cite/{post}/{role}/S2").status_code == 404
+        assert client.request("DELETE", f"/api/entries/{post}", json=DELETE).is_success
+        assert client.get("/api" + wiki).status_code == 404
+        assert client.get(alias).status_code == 404
+
+
+def test_wiki_catalog_searches_and_groups_public_cited_excerpts(tmp_path):
+    app = create_app(tmp_path / "board.db", worker=False)
+    with TestClient(app) as client:
+        def cite(title, text, category, context_id, *, cited=True):
+            post = client.post("/api/posts", json=dict(FORM, title="질문", category=category)).json()["id"]
+            with app.state.store.db() as db:
+                role = db.execute("SELECT persona FROM jobs WHERE target=?", (post,)).fetchone()[0]
+            app.state.store.finish(post, role, "답글", sources=[
+                {"id": "S1", "title": title, "text": text, "cited": cited, "context_id": context_id},
+            ])
+            return post
+
+        earlier = cite("가결 절차", "국회의 법안 처리 절차", "assembly", "a" * 64 + ":first")
+        newest = cite("가결 절차", "위원회에서 법안을 심사한다", "assembly", "a" * 64 + ":second")
+        cite("선거 안내", "득표율 50% 기준", "election", "election")
+        cite("미인용 자료", "검색되면 안 되는 자료", "election", "unused", cited=False)
+        deleted = cite("삭제 자료", "검색되면 안 되는 자료", "free", "deleted")
+        assert client.request("DELETE", f"/api/entries/{deleted}", json=DELETE).is_success
+
+        home = client.get("/wiki")
+        assert home.is_success and "자료 찾아보기" in home.text
+        catalog = client.get("/api/wiki").json()
+        assert catalog["total"] == 2
+        assert [item["title"] for item in catalog["items"]] == ["선거 안내", "가결 절차"]
+        assert catalog["items"][1]["post"] == newest
+        filtered = client.get("/api/wiki", params={"category": "assembly", "q": "위원회"}).json()
+        assert [item["title"] for item in filtered["items"]] == ["가결 절차"]
+        matching_excerpt = client.get("/api/wiki", params={"q": "국회의 법안 처리"}).json()
+        assert matching_excerpt["items"][0]["post"] == earlier
+        assert client.get("/api/wiki", params={"q": "%"}).json()["total"] == 1
+        assert client.get("/api/wiki", params={"q": "검색되면 안 되는"}).json()["total"] == 0
+        second_page = client.get("/api/wiki", params={"sort": "title", "page": 2, "page_size": 1}).json()
+        assert second_page["total"] == 2 and len(second_page["items"]) == 1
+
+
+def test_wiki_corpus_search_and_original_keep_citation_excerpt_separate(tmp_path):
+    rows = read_rows(DATA / "corpus.jsonl")
+    first = rows[0]
+    doc_id = first["doc_id"]
+    original_path = f"/wiki/doc/{doc_id}"
+    expected = [row["context"] for row in rows if row["doc_id"] == doc_id]
+    app = create_app(tmp_path / "board.db", worker=False)
+    with TestClient(app) as client:
+        catalog = client.get("/api/wiki", params={"scope": "corpus", "page_size": 1}).json()
+        assert catalog["total"] == len({row["doc_id"] for row in rows})
+        assert client.get("/api/wiki").json()["total"] == 0
+        search = client.get("/api/wiki", params={"scope": "corpus", "q": first["doc_title"]}).json()
+        assert search["items"][0]["doc_id"] == doc_id
+        topic = search["items"][0]["topics"][0]
+        filtered = client.get("/api/wiki", params={"scope": "corpus", "category": topic}).json()
+        assert 0 < filtered["total"] < catalog["total"]
+        assert all(topic in item["topics"] for item in filtered["items"])
+        assert client.get(original_path).is_success
+        original = client.get("/api" + original_path).json()
+        assert original["title"] == first["doc_title"] and original["passages"] == expected
+        assert original["topics"] == search["items"][0]["topics"]
+        assert client.get("/api/wiki/doc/unknown").status_code == 404
+
+        post = client.post("/api/posts", json=dict(FORM, title="절차 질문")).json()["id"]
+        store = app.state.store
+        _, role, _ = store.next_job()
+        excerpt = first["context"][:60]
+        store.finish(post, role, "[자료](ref:S1)", sources=[{
+            "id": "S1", "title": first["doc_title"], "text": excerpt,
+            "cited": True, "context_id": first["context_id"],
+        }])
+        reply = client.get(f"/api/posts/{post}").json()["comments"][0]["id"]
+        citation_path = f"/wiki/{post}/{reply}/S1"
+        assert client.get(citation_path).is_success
+        citation = client.get("/api" + citation_path).json()
+        assert citation["text"] == excerpt and citation["doc_id"] == doc_id
+        assert "passages" not in citation
 
 
 def test_identity_deletion_and_inflight_job(tmp_path):
