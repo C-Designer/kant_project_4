@@ -43,6 +43,9 @@ class PostgresBoard(Board):
     search_operator = "ILIKE"
     stats = STATS.replace("MAX(e.", "GREATEST(e.")
     tag_rows = "LATERAL (SELECT jsonb_array_elements_text(CAST(e.tags AS jsonb)) AS value)"
+    wiki_source_rows = "LATERAL jsonb_array_elements(CAST(r.sources AS jsonb))"
+    wiki_source_field = "s.value ->> '{name}'"
+    wiki_context_separator = "STRPOS"
     latest_read = "GREATEST(notification_reads.last_id,excluded.last_id)"
     job_order = "persona"
 

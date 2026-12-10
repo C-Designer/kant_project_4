@@ -16,13 +16,13 @@ class ChatClient:
             raise RuntimeError("Endpoint configuration missing")
         return settings.hf_endpoint_url, settings.hf_token
 
-    def complete(self, messages, *, temperature=None, top_p=None):
+    def complete(self, messages, *, temperature=None, top_p=None, max_tokens=None):
         url, token = self.check()
         payload = {
             "model": self.model, "messages": messages, "chat_template_kwargs": {"enable_thinking": False},
             "temperature": self.config["temperature"] if temperature is None else temperature,
             "top_p": self.config["top_p"] if top_p is None else top_p,
-            "max_tokens": self.config["service_context"]["max_new_tokens"],
+            "max_tokens": self.config["service_context"]["max_new_tokens"] if max_tokens is None else max_tokens,
         }
         if temperature is None and top_p is None:
             payload["seed"] = self.config["seed"]

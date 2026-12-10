@@ -81,6 +81,9 @@ class Board:
     search_operator = "LIKE"
     stats = STATS
     tag_rows = "json_each(e.tags)"
+    wiki_source_rows = "json_each(r.sources)"
+    wiki_source_field = "json_extract(s.value, '$.{name}')"
+    wiki_context_separator = "INSTR"
     latest_read = "MAX(last_id,excluded.last_id)"
     job_order = "rowid"
 
@@ -303,6 +306,73 @@ class Board:
                 FROM jobs JOIN entries ON entries.id=target WHERE id=? OR post=?
                 GROUP BY target,status""", (ident, ident))]
             return dict(post=self.enrich(db, ident, viewer), comments=comments, jobs=jobs)
+
+    def cited_source(self, post, reply, source_id):
+        with self.db() as db:
+            root = self.get(db, post)
+            entry = self.get(db, reply)
+            if root["post"] is None and not root["deleted"] and entry["post"] == post and not entry["deleted"]:
+                for source in json.loads(entry["sources"]):
+                    if source["id"] == source_id and source.get("cited"):
+                        return {"title": source["title"], "text": source["text"], "thread_title": root["title"],
+                                "category": root["category"], "context_id": source.get("context_id")}
+        raise BoardError(404, "참고 자료를 찾을 수 없습니다.")
+
+    def citation_reply(self, target, persona, source_id):
+        with self.db() as db:
+            entry = self.get(db, target)
+            post = entry["post"] or target
+            parent = target if entry["post"] else None
+            reply = db.execute("""SELECT id, sources FROM entries
+                WHERE post=? AND parent IS NOT DISTINCT FROM ? AND persona=? AND deleted=0
+                ORDER BY id DESC LIMIT 1""", (post, parent, persona)).fetchone()
+            if not entry["deleted"] and reply and any(
+                source["id"] == source_id and source.get("cited") for source in json.loads(reply["sources"])
+            ):
+                return post, reply["id"]
+        raise BoardError(404, "참고 자료를 찾을 수 없습니다.")
+
+    def wiki_catalog(self, *, q="", category="", sort="latest", page=1, page_size=18):
+        fields = {name: self.wiki_source_field.format(name=name)
+                  for name in ("id", "title", "text", "context_id", "cited")}
+        filters = ["source_id IS NOT NULL", "title IS NOT NULL", "excerpt IS NOT NULL"]
+        args = {}
+        if category:
+            filters.append("category = :category")
+            args["category"] = category
+        if q:
+            filters.append(f"(title {self.search_operator} :q ESCAPE '\\' OR excerpt {self.search_operator} :q ESCAPE '\\')")
+            args["q"] = like_pattern(q)
+        documents = f"""
+            WITH excerpts AS (
+                SELECT p.id AS post, r.id AS reply, p.category, r.created,
+                       {fields['id']} AS source_id, {fields['title']} AS title,
+                       {fields['text']} AS excerpt, {fields['context_id']} AS context_id
+                FROM entries r
+                JOIN entries p ON p.id = r.post
+                CROSS JOIN {self.wiki_source_rows} AS s
+                WHERE p.post IS NULL AND p.deleted = 0 AND r.deleted = 0 AND r.persona IS NOT NULL
+                  AND CAST({fields['cited']} AS TEXT) IN ('true', '1')
+            ), ranked AS (
+                SELECT *, ROW_NUMBER() OVER (
+                    -- Corpus context IDs consist of a document hash and an excerpt hash.
+                    PARTITION BY CASE
+                        WHEN {self.wiki_context_separator}(context_id, ':') = 65 THEN SUBSTR(context_id, 1, 64)
+                        ELSE COALESCE(NULLIF(context_id, ''), title || ' — ' || excerpt)
+                    END
+                    ORDER BY reply DESC, source_id
+                ) AS doc_rank
+                FROM excerpts WHERE {" AND ".join(filters)}
+            )
+            SELECT {{}} FROM ranked WHERE doc_rank = 1"""
+        order = "LOWER(title), reply DESC, source_id" if sort == "title" else "reply DESC, source_id"
+        with self.db() as db:
+            total = db.execute(documents.format("COUNT(*)"), args).fetchone()[0]
+            items = db.execute(documents.format(
+                "post, reply, source_id, title, category, created, SUBSTR(excerpt, 1, 210) AS preview"
+            ) + f" ORDER BY {order} LIMIT :limit OFFSET :offset",
+                dict(args, limit=page_size, offset=(page - 1) * page_size))
+            return dict(items=[dict(item) for item in items], total=total, page=page, page_size=page_size)
 
     def next_job(self, target=None, role=None):
         # Single worker: a pending job stays durable until its result commits.

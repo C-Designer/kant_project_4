@@ -28,7 +28,7 @@ def process_reply(board, target, role, load_model, attempt=1):
     started = time.monotonic()
     try:
         model = load_model()
-        answer, sources = model(role, job[2])
+        answer, sources = model(role, dict(job[2], _target_id=target))
     except Exception as exc:
         status = exc.response.status_code if isinstance(exc, httpx.HTTPStatusError) else None
         temporary = isinstance(exc, httpx.TransportError) or status in TEMPORARY_STATUS
