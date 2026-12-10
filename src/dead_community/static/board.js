@@ -1,7 +1,7 @@
-import { main } from "./js/state.js?v=26";
-import { escapeText, empty } from "./js/html.js?v=26";
-import { init } from "./js/router.js?v=26";
-import "./js/events.js?v=26";
+import { main } from "./js/state.js?v=32";
+import { escapeText, empty } from "./js/html.js?v=32";
+import { init } from "./js/router.js?v=32";
+import "./js/events.js?v=32";
 
 function showLoadError(error) {
   main.innerHTML = empty(

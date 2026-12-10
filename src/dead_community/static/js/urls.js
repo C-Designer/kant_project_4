@@ -1,5 +1,5 @@
-import { params, path, selectedTags, categories } from "./state.js?v=26";
-import { escapeText } from "./html.js?v=26";
+import { params, path, selectedTags, categories } from "./state.js?v=32";
+import { escapeText } from "./html.js?v=32";
 
 export function feedUrl(changes = {}, base = params) {
   const q = new URLSearchParams(base);
