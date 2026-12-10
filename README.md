@@ -39,15 +39,30 @@
 
 첫 SFT는 학습 문서 128개에서 한 문항씩 뽑아 Qwen3-14B에 4비트 QLoRA를 적용하도록 구성했다. [모델 버전·학습 설정·Colab 실행법](research/training/README.md)
 
-첫 학습 표본에서 [근거와 선호 이유를 포함한 답변 쌍 3개](data/preference_pairs/pairs.jsonl)를 작성했다. 팀원들은 각자 다른 방법론을 조사해 후속 SFT를 진행 중이다. 현재 배포된 `team02-sft`도 후보에 포함하며, 같은 개발 315문항에서 비교한 뒤 시연 모델을 정한다. [실험 현황](research/experiments/README.md) · [최종 평가 입력 예산](research/evaluation/final/README.md#공통-입력-예산)
+첫 학습 표본에서 [근거와 선호 이유를 포함한 답변 쌍 3개](data/preference_pairs/pairs.jsonl)를 작성했다. 후속 SFT로 RFT·문장 단위 정답·RAFT를 비교했고, RAFT 모델(`wonho/261207-raft-tv2`)에 DPO를 추가 학습한 모델로 배포를 교체했다(2026-12-10, 이용석). 첫 SFT인 `team02-sft`는 교체 전 배포 모델이다. [실험 현황](research/experiments/README.md) · [최종 평가 입력 예산](research/evaluation/final/README.md#공통-입력-예산)
 
 ## 4. 학습 모델과 복원 기록
 
-작성 예정: 비공개 Hub 제출 커밋 링크(40자리 SHA), 새 Colab 복원 기록(입력 토큰과 답변 대조), 튜터가 회신한 실제 배포 SHA와 호출용 모델명.
+2026-12-10에 이용석이 배포 모델을 DPO 모델로 교체했다. [DPO 연구 스펙](research/experiments/yongseok/261209-dpo-tv2/research-spec.md)
+
+| 항목 | 기록 |
+| --- | --- |
+| 실험 ID | `yongseok/261209-dpo-tv2` |
+| 기본 모델 / 리비전 | `unsloth/Qwen3-14B-unsloth-bnb-4bit` / `46105e245750aad3be7fd1d81c21cb03a0e438ed` |
+| 시작 모델 | [`wonho/261207-raft-tv2`](research/experiments/wonho/261207-raft-tv2/research-spec-v2.md) (RAFT SFT) |
+| 학습 | DPO, 선호쌍 138개, 1 epoch(35 step), 학습률 1e-5, beta 0.1, `r=16` LoRA 어댑터 1개 |
+| 런 | `run-r3` (연구 스펙의 추천 런. 배포본과 같은지 확인 필요) |
+| `run-r3` 어댑터 sha256 | `95ca73b17b631330d5cdd2394216e45d52568a5fd6099adbe8620a932031a0be` |
+| 복원 기록 | 연구 스펙에 입력 2,174토큰, 답변 일치로 기록. Hub 제출본을 새 Colab에서 불러온 결과인지 확인 필요 |
+| 비공개 Hub 제출 커밋 (40자리 SHA) | 확인 필요 |
+| 튜터가 회신한 배포 SHA | 확인 필요 |
+| 호출용 모델명 (`SERVICE_MODEL`) | 확인 필요 |
 
 ## 5. 비교 결과
 
 개발 315문항에 지정 원문을 제공했을 때 정확성과 입력 근거를 모두 충족한 답변은 기본 모델 270건(팀 확정), 첫 SFT 278건(Codex 1차 판정)이었다. [모델별 성능과 문항별 판정](research/evaluation/dev/team02-sft.md) · [다음 실험 기록 양식](research/experiments/_template/README.md) · [기본 모델 315문항 실제 검수 과정](research/evaluation/dev/README.md#기본-모델-315문항-실제-검수-과정)
+
+배포한 DPO 모델은 test 채점 대상 75문항에서 규칙 기반 대리 지표 통과가 RAFT SFT 62건, DPO(`run-r3`) 64건이었다. 사람 판정 전 값이며, 위 270·278건과는 문항과 채점 방식이 달라 직접 비교하지 않는다. [DPO 실행 결과](research/experiments/yongseok/261209-dpo-tv2/research-spec.md#3-실행-결과-기록)
 
 작성 예정:
 - 개발 문항, 지정 원문 비교표 (`research/evaluation/dev/`): 개선·유지·악화 문항 수
@@ -113,8 +128,10 @@ uv run --group data-prep --with-requirements src/dead_community/rag/learned-requ
 
 2026년 12월 3일 기준, 운영과 Preview는 각각 별도의 Neon PostgreSQL을 사용한다. 운영 게시판에서 도시재생법 질문을 등록하고, 배포 모델 `team02-sft`가 검색 지문 5개를 받아 출처 `[S1]`을 인용한 댓글을 저장한 것을 확인했다. 이 점검은 게시판·큐·모델 연결을 확인한 것으로, 답변 품질은 [별도 개발 평가](research/evaluation/dev/team02-sft.md)에 기록했다.
 
+2026-12-10에 [DPO 모델로 교체](#4-학습-모델과-복원-기록)했다. 위 점검은 교체 전 기록이며, 교체 후 게시판 점검 결과는 아직 기록하지 않았다.
+
 FastAPI와 AI 답글 워커는 같은 프로젝트에서 배포한다. Vercel 환경에서는 PostgreSQL에 게시판을 보관하고, Vercel Queues의 `community-replies` 구독자가 페르소나별 답변을 생성한다. 게시글과 작업을 한 트랜잭션에서 생성한다. 같은 메시지가 재전달돼도 답글은 한 번만 저장한다.
 
 1. Vercel 프로젝트를 저장소 루트에 연결하고 Preview와 Production에 각각 PostgreSQL의 `DATABASE_URL`을 설정한다. 런타임 DB 계정은 처음 실행할 때 테이블과 인덱스를 생성할 수 있어야 한다.
-2. 서버 환경변수에 튜터가 제공한 `HF_ENDPOINT_URL`, 호출용 `HF_TOKEN`, `SERVICE_MODEL=team02-sft`를 넣는다. 빌드에서 고정 리비전의 토크나이저를 받아 체크섬을 검증한다.
+2. 서버 환경변수에 튜터가 제공한 `HF_ENDPOINT_URL`, 호출용 `HF_TOKEN`, 튜터가 회신한 호출용 모델명을 `SERVICE_MODEL`에 넣는다. 빌드에서 고정 리비전의 토크나이저를 받아 체크섬을 검증한다.
 3. Preview에서 글을 작성하고 댓글 생성·출처 표시·새로고침 후 보존을 확인한 뒤 Production에 배포한다. 모델 호출이 실패한 작업은 작성자가 게시판에서 재시도할 수 있다.
