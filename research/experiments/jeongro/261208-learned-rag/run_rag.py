@@ -208,7 +208,7 @@ class SearchResources:
 # 실행 설정대로 후보를 뽑고(필요하면 RRF·리랭킹) 최종 순위를 돌려준다. 후보 수는 공통값(20·20)이다.
 # 예: evaluate_question이 문항마다 부르고 걸린 시간을 잰다.
 def retrieve(
-    run_spec: RunSpec, query: str, resources: SearchResources
+    run_spec: RunSpec, query: str, resources: SearchResources, *, min_reranker_score: float | None = None
 ) -> list[ScoredChunk]:
     retrieval_settings = resources.settings.common["retrieval"]
     depth = retrieval_settings["candidates_per_retriever"]
@@ -228,7 +228,11 @@ def retrieve(
         return candidates
     index_texts = resources.get_index_texts(run_spec.is_contextual)
     reranked = resources.get_reranker().rerank(query, candidates, index_texts)
-    return fuse_with_first_stage(run_spec, reranked, candidates)
+    ranking = fuse_with_first_stage(run_spec, reranked, candidates)
+    if min_reranker_score is None:
+        return ranking
+    eligible = {chunk.index for chunk in reranked if chunk.score >= min_reranker_score}
+    return [chunk for chunk in ranking if chunk.index in eligible]
 
 
 # 리랭커 순위에 1단계(검색) 순위를 섞는다. 섞는 값이 없으면 리랭커 순위 그대로다.
