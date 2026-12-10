@@ -48,3 +48,4 @@ research/experiments/<이름>/<YYMMDD>-<짧은-설명>/     예: research/experi
 | `qwen3-14b-base` | 수업 기본 모델 | 팀 확정 | 270/315 | 해당 없음 |
 | [`team02-sft`](../evaluation/dev/team02-sft.md) | 128문항 QLoRA | Codex 1차 판정 | 278/315 | `6b50826ce61b` |
 | [`yongseok/261204-rft`](yongseok/261204-rft/research-spec.md) | RFT: 공용 1,658문항의 정답을 필터를 통과한 기본 모델 답으로 교체 | 준비 중 | | |
+| [`yongseok/261209-dpo-tv2`](yongseok/261209-dpo-tv2/research-spec.md) | `wonho/261207-raft-tv2`에 DPO (선호쌍 138개) · 2026-12-10 배포 | 규칙 기반 대리 지표, 사람 판정 전 | 208/237 (대리 지표, `run-r3`) | 확인 필요 |
