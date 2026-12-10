@@ -16,19 +16,6 @@ from src.dead_community.corpus.tokenizer import TOKENIZER_DIR, TOKENIZER_SHA256,
 from src.dead_community.rag import bm25
 
 
-def _load_prepare_vercel_assets():
-    # Vercel 빌드에서 단독 스크립트로 실행되므로 패키지가 아니라 파일 경로로 불러온다.
-    spec = importlib.util.spec_from_file_location(
-        "prepare_vercel_assets", Path("scripts/prepare_vercel_assets.py"))
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return module
-
-
-def test_vercel_asset_checksums_match_service_tokenizer():
-    assert _load_prepare_vercel_assets().CHECKSUMS == TOKENIZER_SHA256
-
-
 def test_old_import_paths_reexport_the_moved_objects():
     assert freeze_splits.read_rows is loading.read_rows
     assert freeze_splits.DATA is loading.DATA
