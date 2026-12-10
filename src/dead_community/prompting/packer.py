@@ -3,11 +3,15 @@ import json
 
 
 def build_system(prompt, role):
-    """공통 지시 + 가상 정치 성향 + 페르소나 지시 + 말투 예시 + output_check."""
+    """공통 지시 + (선택적) 가상 정치 성향 + 페르소나 지시 + 말투 예시 + output_check."""
     persona = prompt["personas"][role]
-    return "\n".join((prompt["system"], "가상 정치 성향: " + persona["orientation"], persona["instruction"],
-                      "말투 예시(현재 대화와 무관): " + persona["example"],
-                      prompt["output_check"]))
+    parts = [prompt["system"]]
+    if persona.get("orientation"):
+        parts.append("가상 정치 성향: " + persona["orientation"])
+    parts.extend((persona["instruction"],
+                  "말투 예시(현재 대화와 무관): " + persona["example"],
+                  prompt["output_check"]))
+    return "\n".join(parts)
 
 
 def build_messages(system, data):
@@ -29,7 +33,9 @@ class ContextPacker:
 
     def pack(self, role, context, docs):
         system = build_system(self.prompt, role)
-        data = dict(context, recent=list(context["recent"]), evidence=[])
+        data = {k: v for k, v in context.items() if k != "self_recent"}
+        data["recent"] = list(context["recent"])
+        data["evidence"] = []
 
         def messages():
             return build_messages(system, data)

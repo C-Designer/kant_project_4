@@ -316,12 +316,24 @@ class Board:
             t = self.get(db, job["target"])
             root = self.get(db, t["post"]) if t["post"] else t
             parent = self.get(db, t["parent"]) if t["parent"] else None
-            recent = db.execute("""SELECT body FROM entries WHERE post=? AND parent IS NOT DISTINCT FROM ?
+            recent = db.execute("""SELECT body, persona FROM entries WHERE post=? AND parent IS NOT DISTINCT FROM ?
                 AND id<? AND deleted=0 ORDER BY id DESC LIMIT 6""",
                 (t["post"], t["parent"], t["id"])).fetchall() if t["post"] else []
+            self_recent = db.execute("""SELECT body FROM entries WHERE post=? AND persona=?
+                AND id<? AND deleted=0 ORDER BY id DESC LIMIT 5""",
+                (root["id"], job["persona"], t["id"])).fetchall() if t["post"] else []
+            parent_text = None
+            if parent and not parent["deleted"]:
+                prefix = "내 이전 댓글: " if parent["persona"] == job["persona"] else "상대: "
+                parent_text = prefix + parent["body"]
+            labeled_recent = [
+                ("내 이전 댓글: " if r["persona"] == job["persona"] else "상대: ") + r["body"]
+                for r in reversed(recent)
+            ]
             ctx = dict(post=f"{root['title']}\n{root['body']}", target=t["body"],
-                       parent=parent["body"] if parent and not parent["deleted"] else None,
-                       recent=[r[0] for r in reversed(recent)])
+                       parent=parent_text, recent=labeled_recent)
+            if self_recent:
+                ctx["self_recent"] = [r["body"] for r in reversed(self_recent)]
             return job["target"], job["persona"], ctx
 
     def finish(self, target, role, answer=None, sources=(), model=None, latency_ms=None):

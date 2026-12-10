@@ -32,7 +32,8 @@ class ReplyModel:
             from langfuse import Langfuse
             tracer = Langfuse(base_url=settings.langfuse_host or None)
         self.service = ReplyService(self.retrieve, self.pack, ChatClient(self.model, self.config),
-                                    tracer, self.retriever_name, self.model)
+                                    tracer, self.retriever_name, self.model,
+                                    personas=self.prompt.get("personas"))
 
     @property
     def tracer(self):
